@@ -1,4 +1,3 @@
-#include <stdio.h>
 /* (x, y) に色 c で点を打つ関数 (他で定義している) */
 extern void point(int, int, const double *);
 
@@ -81,7 +80,7 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
         double col[3];
         double tex[2];
         double texcol[3];
-        
+
         /*
         ** ３頂点の色 c[0], c[1], c[2] を u, v で補間して,
         ** 画素の色 col を求める
@@ -96,13 +95,13 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
         */
         tex[0] = t[0][0] * w + t[1][0] * u + t[2][0] * v;
         tex[1] = t[0][1] * w + t[1][1] * u + t[2][1] * v;
-        
+
         texture(texcol, tex[0], tex[1]);
-        
+
         col[0] *= texcol[0];
         col[1] *= texcol[1];
         col[2] *= texcol[2];
-        
+
         point(x, y, col);
         dbuffer[y][x] = z;
       }
@@ -954,15 +953,15 @@ static double ldir[] =                        /* 方向　　　　　　　 */
 };
 static double ldiff[] = { 1.0, 1.0, 1.0 };    /* 拡散反射成分の強度 */
 static double lspec[] = { 1.0, 1.0, 1.0 };    /* 鏡面反射成分の強度 */
-static double lamb[] = { 0.2, 0.2, 0.2 };     /* 環境光強度　　　　 */
+static double lamb[] = { 0.1, 0.1, 0.1 };     /* 環境光強度　　　　 */
 
 /*
 ** 材質
 */
-static double kdiff[] = { 0.6, 0.6, 0.6 };    /* 拡散反射係数　　　 */
-static double kspec[] = { 0.4, 0.4, 0.4 };    /* 鏡面反射係数　　　 */
+static double kdiff[] = { 0.8, 0.8, 0.8 };    /* 拡散反射係数　　　 */
+static double kspec[] = { 0.6, 0.6, 0.6 };    /* 鏡面反射係数　　　 */
 static double kshi = 30.0;                    /* 輝き係数　　　　　 */
-static double kamb[] = { 0.6, 0.6, 0.6 };     /* 環境光の反射係数　 */
+static double kamb[] = { 0.8, 0.8, 0.8 };     /* 環境光の反射係数　 */
 
 /*
 ** 図形の描画
