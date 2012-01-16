@@ -7,22 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		7D1E90F81123E553005E6C75 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 7D1E90F71123E553005E6C75 /* main.c */; };
+		7D4DC9E814C43DB500E034B6 /* image.raw in Resources */ = {isa = PBXBuildFile; fileRef = 7D4DC9E714C43DAB00E034B6 /* image.raw */; };
+		7D4DC9FE14C43E0900E034B6 /* cgsample12.c in Sources */ = {isa = PBXBuildFile; fileRef = 7D4DC9FD14C43E0900E034B6 /* cgsample12.c */; };
+		7D4DCA0014C43E1100E034B6 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 7D4DC9FF14C43E1100E034B6 /* main.c */; };
 		7D7AF85F1222C8CC003A0434 /* opengl.icns in Resources */ = {isa = PBXBuildFile; fileRef = 7D7AF85E1222C8CC003A0434 /* opengl.icns */; };
-		7DFE1B0412522879009585F4 /* cgsample12.c in Sources */ = {isa = PBXBuildFile; fileRef = 7DFE1B0312522879009585F4 /* cgsample12.c */; };
-		7DFE1B091252287F009585F4 /* draw.c in Sources */ = {isa = PBXBuildFile; fileRef = 7DFE1B071252287F009585F4 /* draw.c */; };
-		7DFE1B0B1252289A009585F4 /* texture.raw in Resources */ = {isa = PBXBuildFile; fileRef = 7DFE1B0A1252289A009585F4 /* texture.raw */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		7D1E90EE1123E36C005E6C75 /* cgsample12.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = cgsample12.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7D1E90F11123E36C005E6C75 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		7D1E90F71123E553005E6C75 /* main.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = main.c; sourceTree = "<group>"; };
+		7D4DC9E714C43DAB00E034B6 /* image.raw */ = {isa = PBXFileReference; lastKnownFileType = file; path = image.raw; sourceTree = "<group>"; };
+		7D4DC9FD14C43E0900E034B6 /* cgsample12.c */ = {isa = PBXFileReference; fileEncoding = 8; lastKnownFileType = sourcecode.c.c; path = cgsample12.c; sourceTree = "<group>"; };
+		7D4DC9FF14C43E1100E034B6 /* main.c */ = {isa = PBXFileReference; fileEncoding = 8; lastKnownFileType = sourcecode.c.c; path = main.c; sourceTree = "<group>"; };
 		7D7AF85E1222C8CC003A0434 /* opengl.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = opengl.icns; sourceTree = "<group>"; };
-		7DFE1B0312522879009585F4 /* cgsample12.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = cgsample12.c; sourceTree = "<group>"; };
-		7DFE1B071252287F009585F4 /* draw.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = draw.c; sourceTree = "<group>"; };
-		7DFE1B081252287F009585F4 /* draw.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = draw.h; sourceTree = "<group>"; };
-		7DFE1B0A1252289A009585F4 /* texture.raw */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = texture.raw; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -39,14 +36,12 @@
 		7D1E90D81123E2F7005E6C75 = {
 			isa = PBXGroup;
 			children = (
+				7D4DC9FD14C43E0900E034B6 /* cgsample12.c */,
+				7D4DC9FF14C43E1100E034B6 /* main.c */,
 				7D1E90EF1123E36C005E6C75 /* Products */,
 				7D1E90F11123E36C005E6C75 /* Info.plist */,
 				7D7AF85E1222C8CC003A0434 /* opengl.icns */,
-				7D1E90F71123E553005E6C75 /* main.c */,
-				7DFE1B0312522879009585F4 /* cgsample12.c */,
-				7DFE1B071252287F009585F4 /* draw.c */,
-				7DFE1B081252287F009585F4 /* draw.h */,
-				7DFE1B0A1252289A009585F4 /* texture.raw */,
+				7D4DC9E714C43DAB00E034B6 /* image.raw */,
 			);
 			sourceTree = "<group>";
 		};
@@ -85,7 +80,14 @@
 			isa = PBXProject;
 			buildConfigurationList = 7D1E90DD1123E2F7005E6C75 /* Build configuration list for PBXProject "cgsample12" */;
 			compatibilityVersion = "Xcode 2.4";
+			developmentRegion = English;
 			hasScannedForEncodings = 0;
+			knownRegions = (
+				English,
+				Japanese,
+				French,
+				German,
+			);
 			mainGroup = 7D1E90D81123E2F7005E6C75;
 			productRefGroup = 7D1E90EF1123E36C005E6C75 /* Products */;
 			projectDirPath = "";
@@ -102,7 +104,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7D7AF85F1222C8CC003A0434 /* opengl.icns in Resources */,
-				7DFE1B0B1252289A009585F4 /* texture.raw in Resources */,
+				7D4DC9E814C43DB500E034B6 /* image.raw in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -113,9 +115,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7D1E90F81123E553005E6C75 /* main.c in Sources */,
-				7DFE1B0412522879009585F4 /* cgsample12.c in Sources */,
-				7DFE1B091252287F009585F4 /* draw.c in Sources */,
+				7D4DC9FE14C43E0900E034B6 /* cgsample12.c in Sources */,
+				7D4DCA0014C43E1100E034B6 /* main.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

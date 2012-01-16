@@ -63,9 +63,9 @@ void texture(double *c, double x, double y)
   ix = (int)(x * (double)(IMAGEX - 1));
   iy = (int)((1.0 - y) * (double)(IMAGEY - 1));
 
-  c[0] = image[iy][ix][0];
-  c[1] = image[iy][ix][1];
-  c[2] = image[iy][ix][2];
+  c[0] = (double)image[iy][ix][0] * 0.00392156862745098;
+  c[1] = (double)image[iy][ix][1] * 0.00392156862745098;
+  c[2] = (double)image[iy][ix][2] * 0.00392156862745098;
 }
 
 /* 開いたウィンドウのサイズ */

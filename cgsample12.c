@@ -1,3 +1,4 @@
+#include <stdio.h>
 /* (x, y) に色 c で点を打つ関数 (他で定義している) */
 extern void point(int, int, const double *);
 
@@ -37,7 +38,7 @@ static void zClear(int width, int height)
 /*
 ** (x0, y, z0), (x1, y, z1) を結ぶ線を引く
 */
-static void hline3D(int x0, int z0, int x1, int z1, int y, const double (*a)[2], const double (*c)[3])
+static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], double (*c)[3], double (*t)[2])
 {
   int dx = x1 - x0;
 
@@ -78,6 +79,9 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, const double (*a)[2],
         double v = dy * a[1][0] - dx * a[1][1];
         double w = 1.0 - u - v;
         double col[3];
+        double tex[2];
+        double texcol[3];
+        
         /*
         ** ３頂点の色 c[0], c[1], c[2] を u, v で補間して,
         ** 画素の色 col を求める
@@ -86,6 +90,19 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, const double (*a)[2],
         col[1] = c[0][1] * w + c[1][1] * u + c[2][1] * v;
         col[2] = c[0][2] * w + c[1][2] * u + c[2][2] * v;
 
+        /*
+        ** (1) ３頂点のテクスチャ座標 t[0], t[1], t[2] を u, v で補間して,
+        **     画素のテクスチャ座標 tex を求める
+        */
+        tex[0] = t[0][0] * w + t[1][0] * u + t[2][0] * v;
+        tex[1] = t[0][1] * w + t[1][1] * u + t[2][1] * v;
+        
+        texture(texcol, tex[0], tex[1]);
+        
+        col[0] *= texcol[0];
+        col[1] *= texcol[1];
+        col[2] *= texcol[2];
+        
         point(x, y, col);
         dbuffer[y][x] = z;
       }
@@ -111,10 +128,13 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, const double (*a)[2],
 static void triangle3D(
   int x0, int y0, int z0,
   const double *c0,
+  const double *t0,
   int x1, int y1, int z1,
   const double *c1,
+  const double *t1,
   int x2, int y2, int z2,
-  const double *c2)
+  const double *c2,
+  const double *t2)
 {
   double a[][2] =
   {
@@ -128,6 +148,12 @@ static void triangle3D(
     { c0[0], c0[1], c0[2] },
     { c1[0], c1[1], c1[2] },
     { c2[0], c2[1], c2[2] },
+  };
+  double t[][2] =
+  {
+    { t0[0], t0[1] },
+    { t1[0], t1[1] },
+    { t2[0], t2[1] },
   };
   int y, dy1, dy2;
 
@@ -199,7 +225,7 @@ static void triangle3D(
       do
       {
         /* 水平線出力 */
-        hline3D(hx1, hz1, hx2, hz2, y++, a, c);
+        hline3D(hx1, hz1, hx2, hz2, y++, a, c, t);
 
         hx2 += mx2;
         if ((ex2 += ax2) <= 0)
@@ -252,7 +278,7 @@ static void triangle3D(
       do
       {
         /* 水平線出力 */
-        hline3D(hx1, hz1, hx2, hz2, y++, a, c);
+        hline3D(hx1, hz1, hx2, hz2, y++, a, c, t);
 
         hx2 += mx2;
         if ((ex2 += ax2) <= 0)
@@ -816,7 +842,7 @@ static void gouraudshading(double color[][3], /* 頂点の色 */
 **     vp: ビューポート変換行列
 **     s: クリッピング座標値, f: 三角形表, nf: 面数
 */
-static void surface(double vp[4][4], double s[][4], int f[][3], double c[][3], int nf)
+static void surface(double vp[4][4], double s[][4], double c[][3], double t[][2], int f[][3], int nf)
 {
   int i;
 
@@ -839,7 +865,7 @@ static void surface(double vp[4][4], double s[][4], int f[][3], double c[][3], i
     int dx2 = x2 - x0, dy2 = y2 - y0;
     int d = dx1 * dy2 - dx2 * dy1;
 
-    if (d > 0) triangle3D(x0, y0, z0, c[v0], x1, y1, z1, c[v1], x2, y2, z2, c[v2]);
+    if (d > 0) triangle3D(x0, y0, z0, c[v0], t[v0], x1, y1, z1, c[v1], t[v1], x2, y2, z2, c[v2], t[v2]);
   }
 }
 
@@ -852,7 +878,7 @@ static void surface(double vp[4][4], double s[][4], int f[][3], double c[][3], i
 #define NFACE ((XDIM - 1) * (ZDIM - 1) * 2)   /* メッシュの三角形数　　 */
 
 static double vertex[NVERTEX][4];             /* 頂点データ　　　　　　 */
-static double tex[NVERTEX][2];                /* テクスチャ座標　　　　 */
+static double texcoord[NVERTEX][2];           /* テクスチャ座標　　　　 */
 static int face[NFACE][3];                    /* 面（三角形）データ　　 */
 
 /*
@@ -879,8 +905,8 @@ static void wave(double sx, double sy, double sz, double phase)
       vertex[k][1] = sy * cos(x * PI + rad) * cos(z * PI + rad * 0.5) * 0.5;
       vertex[k][2] = sz * z;
       vertex[k][3] = 1.0;
-      tex[k][0] = s;
-      tex[k][1] = t;
+      texcoord[k][0] = s;
+      texcoord[k][1] = t;
     }
   }
 
@@ -1003,7 +1029,7 @@ void draw(int width, int height)
   projection(viewing, modelview, vertex, NVERTEX);      /* 視点座標 */
   gouraudshading(vcolor, ldir, ldiff, lspec, lamb, kdiff, kspec, kshi, kamb, viewing, vnormal, NVERTEX, face, fnormal, NFACE);
   projection(clipping, perspective, viewing, NVERTEX);      /* 投影 */
-  surface(viewport, clipping, face, vcolor, NFACE);         /* 描画 */
+  surface(viewport, clipping, vcolor, texcoord, face, NFACE); /* 描画 */
 
   /*
   ** フレーム数のカウント
