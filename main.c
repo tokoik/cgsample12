@@ -47,25 +47,25 @@ static unsigned char image[IMAGEY][IMAGEX][3];
 ** テクスチャ座標 (x, y) のテクスチャをサンプリングして
 ** 引数 c に格納する
 */
-void texture(double *c, double x, double y)
+void texture(double *tcol, double s, double t)
 {
-  int ix, iy;
+  int i, j;
 
-  if (x < 0.0)
-    x = 0.0;
-  else if (x > 1.0)
-    x = 1.0;
-  if (y < 0.0)
-    y = 0.0;
-  else if (y > 1.0)
-    y = 1.0;
+  if (s < 0.0)
+    s = 0.0;
+  else if (s > 1.0)
+    s = 1.0;
+  if (t < 0.0)
+    t = 0.0;
+  else if (t > 1.0)
+    t = 1.0;
 
-  ix = (int)(x * (double)(IMAGEX - 1));
-  iy = (int)((1.0 - y) * (double)(IMAGEY - 1));
+  i = (int)(s * (double)(IMAGEX - 1));
+  j = (int)((1.0 - t) * (double)(IMAGEY - 1));
 
-  c[0] = (double)image[iy][ix][0] * 0.00392156862745098;
-  c[1] = (double)image[iy][ix][1] * 0.00392156862745098;
-  c[2] = (double)image[iy][ix][2] * 0.00392156862745098;
+  tcol[0] = (double)image[j][i][0] * 0.00392156862745098;
+  tcol[1] = (double)image[j][i][1] * 0.00392156862745098;
+  tcol[2] = (double)image[j][i][2] * 0.00392156862745098;
 }
 
 /* 開いたウィンドウのサイズ */
