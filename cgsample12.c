@@ -78,7 +78,7 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
         double v = dy * a[1][0] - dx * a[1][1];
         double w = 1.0 - u - v;
         double col[3];
-        double s, t, tcol[3];
+        double ts, tt, tcol[3];
 
         /*
         ** ３頂点の色 c[0], c[1], c[2] を u, v で補間して,
@@ -90,11 +90,11 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
 
         /*
         ** (1) ３頂点のテクスチャ座標 t[0], t[1], t[2] を u, v で補間して,
-        **     処理対象の画素に対応するテクスチャ座標 (s, t) を求める
+        **     処理対象の画素に対応するテクスチャ座標 (ts, tt) を求める
         */
 
         /*
-        ** (2) 求めたテクスチャ座標 (s, t) の位置のテクスチャの画素値を
+        ** (2) 求めたテクスチャ座標 (ts, tt) の位置のテクスチャの画素値を
         **     配列変数 tcol に格納する
         **     画素値の取り出しには関数 texture() を使う
         */
