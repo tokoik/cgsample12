@@ -6,4 +6,9 @@ TARGET	= cgsample12
 $(TARGET): $(OBJECTS)
 
 clean:
-	-rm -f $(TARGET) *.o *~
+	-rm -f $(TARGET) *.o *~ core
+
+depend:
+	$(CC) $(CFLAGS) -MM *.c > $(TARGET).d
+
+include $(wildcard *.d)
