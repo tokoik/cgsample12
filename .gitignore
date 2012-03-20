@@ -11,6 +11,7 @@ cgsample12
 #
 .DS_Store
 build/
+DerivedData/
 *.xcodeproj/*
 !project.pbxproj
 #
