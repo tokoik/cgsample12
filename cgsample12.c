@@ -92,16 +92,22 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
         ** (1) ３頂点のテクスチャ座標 t[0], t[1], t[2] を u, v で補間して,
         **     処理対象の画素に対応するテクスチャ座標 (ts, tt) を求める
         */
+        ts = t[0][0] * w + t[1][0] * u + t[2][0] * v;
+        tt = t[0][1] * w + t[1][1] * u + t[2][1] * v;
 
         /*
         ** (2) 求めたテクスチャ座標 (ts, tt) の位置のテクスチャの画素値を
         **     配列変数 tcol に格納する
         **     画素値の取り出しには関数 texture() を使う
         */
+        texture(tcol, ts, tt);
 
         /*
         ** (3) 反射光強度 col の各要素にテクスチャの画素色 tcol の各要素を乗じる
         */
+        col[0] *= tcol[0];
+        col[1] *= tcol[1];
+        col[2] *= tcol[2];
 
         point(x, y, col);
         dbuffer[y][x] = z;
