@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
 #if defined(WIN32)
 #  pragma warning(disable:4819)
 #  pragma warning(disable:4996)
@@ -19,10 +20,6 @@
 #  error "This platform is not supported."
 #endif
 #include "glext.h"
-
-/* テクスチャの大きさ */
-#define IMAGEX 256
-#define IMAGEY 256
 
 /*
 ** 与えられた領域を実際にレンダリングする関数
@@ -42,7 +39,9 @@ void point(int x, int y, const double *c)
 }
 
 /* テクスチャ */
-static unsigned char image[IMAGEY][IMAGEX][3];
+static unsigned char (*image)[3];
+static GLsizei texwidth, texheight;
+static GLenum texformat;
 
 /*
 ** テクスチャ座標 (x, y) のテクスチャをサンプリングして
@@ -50,7 +49,7 @@ static unsigned char image[IMAGEY][IMAGEX][3];
 */
 void texture(double *tcol, double s, double t)
 {
-  int i, j;
+  int i;
 
   if (s < 0.0)
     s = 0.0;
@@ -61,12 +60,11 @@ void texture(double *tcol, double s, double t)
   else if (t > 1.0)
     t = 1.0;
 
-  i = (int)(s * (double)(IMAGEX - 1));
-  j = (int)((1.0 - t) * (double)(IMAGEY - 1));
+  i = (int)((1.0 - t) * (double)(texheight - 1)) * texwidth + (int)(s * (double)(texwidth - 1));
 
-  tcol[0] = (double)image[j][i][0] * 0.00392156862745098;
-  tcol[1] = (double)image[j][i][1] * 0.00392156862745098;
-  tcol[2] = (double)image[j][i][2] * 0.00392156862745098;
+  tcol[0] = (double)image[i][0] * 0.00392156862745098;
+  tcol[1] = (double)image[i][1] * 0.00392156862745098;
+  tcol[2] = (double)image[i][2] * 0.00392156862745098;
 }
 
 /* 開いたウィンドウのサイズ */
@@ -116,10 +114,14 @@ static void keyboard(unsigned char key, int x, int y)
 /*
 ** TGA ファイル (8/16/24/32bit) の読み込み
 */
-GLubyte *ggLoadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *format)
+unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *format)
 {
+  unsigned char header[18], *buffer;
+  size_t depth, size;
+  FILE *fp;
+
   // ファイルを開く
-  FILE *fp = fopen(name, "rb");
+  fp = fopen(name, "rb");
   if (fp == NULL)
   {
     // 開けなかった
@@ -128,8 +130,7 @@ GLubyte *ggLoadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *fo
   }
 
   // ヘッダの読み込み
-  unsigned char header[18];
-  if (fread(reinterpret_cast<char *>(header), sizeof header, 1, fp) != 1)
+  if (fread((char *)header, sizeof header, 1, fp) != 1)
   {
     // ヘッダの読み込みに失敗した
     fprintf(stderr, "Waring: Can't read file header: %s\n", name);
@@ -142,7 +143,7 @@ GLubyte *ggLoadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *fo
   *height = header[15] << 8 | header[14];
 
   // 深度
-  size_t depth = header[16] / 8;
+  depth = header[16] / 8;
   switch (depth)
   {
   case 1:
@@ -164,10 +165,10 @@ GLubyte *ggLoadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *fo
   }
 
   // データサイズ
-  size_t size = *width * *height * depth;
+  size = *width * *height * depth;
 
   // メモリの確保
-  GLubyte *buffer = (GLubyte *)malloc(size);
+  buffer = (GLubyte *)malloc(size);
   if (buffer == NULL)
   {
     // メモリが足らなかった
@@ -182,24 +183,28 @@ GLubyte *ggLoadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *fo
     // RLE
     size_t p = 0;
     char c;
-    while (fgetc(fp))
+    while ((c = fgetc(fp)) != 0)
     {
       if (c & 0x80)
       {
-        // run-length packet
-        size_t count = (c & 0x7f) + 1;
-        if (p + count * depth > size) break;
         char tmp[4];
+        size_t count, i, j;
+
+        // run-length packet
+        count = (c & 0x7f) + 1;
+        if (p + count * depth > size) break;
         fread(tmp, depth, 1, fp);
-        for (size_t i = 0; i < count; ++i)
+        for (i = 0; i < count; ++i)
         {
-          for (size_t j = 0; j < depth;) buffer[p++] = tmp[j++];
+          for (j = 0; j < depth;) buffer[p++] = tmp[j++];
         }
       }
       else
       {
+        size_t count;
+
         // raw packet
-        size_t count = (c + 1) * depth;
+        count = (c + 1) * depth;
         if (p + count > size) break;
         fread((char *)(buffer + p), count, 1, fp);
         p += count;
@@ -216,11 +221,11 @@ GLubyte *ggLoadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *fo
   if (ferror(fp))
   {
     // 読み込みに失敗した
-    std::cerr << "Waring: Can't read image data: " << name << std::endl;
+    fprintf(stderr, "Waring: Can't read image data: %s\n", name);
   }
 
   // ファイルを閉じる
-  file.close();
+  fclose(fp);
 
   return buffer;
 }
@@ -230,12 +235,8 @@ GLubyte *ggLoadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *fo
 */
 static void init(void)
 {
-  FILE *fp = fopen("image.raw", "rb");
-  if (fp)
-  {
-    fread(image, sizeof image, 1, fp);
-    fclose(fp);
-  }
+  image = (unsigned char (*)[3])loadTga("image.tga", &texwidth, &texheight, &texformat);
+  assert(image);
 
   glClearColor(1.0, 1.0, 1.0, 0.0);
 }
