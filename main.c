@@ -18,6 +18,7 @@
 #else
 #  error "This platform is not supported."
 #endif
+#include "glext.h"
 
 /* テクスチャの大きさ */
 #define IMAGEX 256
@@ -110,6 +111,118 @@ static void keyboard(unsigned char key, int x, int y)
     glutPostRedisplay();
     break;
   }
+}
+
+/*
+** TGA ファイル (8/16/24/32bit) の読み込み
+*/
+GLubyte *ggLoadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *format)
+{
+  // ファイルを開く
+  FILE *fp = fopen(name, "rb");
+  if (fp == NULL)
+  {
+    // 開けなかった
+    fprintf(stderr, "Waring: Can't open file: %s\n", name);
+    return 0;
+  }
+
+  // ヘッダの読み込み
+  unsigned char header[18];
+  if (fread(reinterpret_cast<char *>(header), sizeof header, 1, fp) != 1)
+  {
+    // ヘッダの読み込みに失敗した
+    fprintf(stderr, "Waring: Can't read file header: %s\n", name);
+    fclose(fp);
+    return 0;
+  }
+
+  // 幅と高さ
+  *width = header[13] << 8 | header[12];
+  *height = header[15] << 8 | header[14];
+
+  // 深度
+  size_t depth = header[16] / 8;
+  switch (depth)
+  {
+  case 1:
+    *format = GL_RED;
+    break;
+  case 2:
+    *format = GL_RG;
+    break;
+  case 3:
+    *format = GL_BGR;
+    break;
+  case 4:
+    *format = GL_BGRA;
+    break;
+  default:
+    fprintf(stderr, "Waring: Unusable format: %d\n", depth);
+    fclose(fp);
+    return 0;
+  }
+
+  // データサイズ
+  size_t size = *width * *height * depth;
+
+  // メモリの確保
+  GLubyte *buffer = (GLubyte *)malloc(size);
+  if (buffer == NULL)
+  {
+    // メモリが足らなかった
+    fprintf(stderr, "Waring: Too large file: %s\n", name);
+    fclose(fp);
+    return 0;
+  }
+
+  // データの読み込み
+  if (header[2] & 8)
+  {
+    // RLE
+    size_t p = 0;
+    char c;
+    while (fgetc(fp))
+    {
+      if (c & 0x80)
+      {
+        // run-length packet
+        size_t count = (c & 0x7f) + 1;
+        if (p + count * depth > size) break;
+        char tmp[4];
+        fread(tmp, depth, 1, fp);
+        for (size_t i = 0; i < count; ++i)
+        {
+          for (size_t j = 0; j < depth;) buffer[p++] = tmp[j++];
+        }
+      }
+      else
+      {
+        // raw packet
+        size_t count = (c + 1) * depth;
+        if (p + count > size) break;
+        fread((char *)(buffer + p), count, 1, fp);
+        p += count;
+      }
+    }
+  }
+  else
+  {
+    // 非圧縮
+    fread((char *)buffer, size, 1, fp);
+  }
+
+  // 読み込みチェック
+  if (ferror(fp))
+  {
+    // 読み込みに失敗した
+    std::cerr << "Waring: Can't read image data: " << name << std::endl;
+  }
+
+  // ファイルを閉じる
+  file.close();
+
+  return buffer;
 }
 
 /*
