@@ -130,7 +130,7 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
   }
 
   // ヘッダの読み込み
-  if (fread((char *)header, sizeof header, 1, fp) != 1)
+  if (fread(header, sizeof header, 1, fp) != 1)
   {
     // ヘッダの読み込みに失敗した
     fprintf(stderr, "Waring: Can't read file header: %s\n", name);
@@ -183,15 +183,13 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
     // RLE
     size_t p = 0;
     char c;
-    while ((c = fgetc(fp)) != 0)
+    while (fread(&c, 1, 1, fp) == 1)
     {
       if (c & 0x80)
       {
-        char tmp[4];
-        size_t count, i, j;
-
         // run-length packet
-        count = (c & 0x7f) + 1;
+        char tmp[4];
+        size_t count = (c & 0x7f) + 1, i, j;
         if (p + count * depth > size) break;
         fread(tmp, depth, 1, fp);
         for (i = 0; i < count; ++i)
@@ -201,12 +199,10 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
       }
       else
       {
-        size_t count;
-
         // raw packet
-        count = (c + 1) * depth;
+        size_t count = (c + 1) * depth;
         if (p + count > size) break;
-        fread((char *)(buffer + p), count, 1, fp);
+        fread(buffer + p, count, 1, fp);
         p += count;
       }
     }
@@ -214,7 +210,7 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
   else
   {
     // 非圧縮
-    fread((char *)buffer, size, 1, fp);
+    fread(buffer, size, 1, fp);
   }
 
   // 読み込みチェック
@@ -231,6 +227,14 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
 }
 
 /*
+** 後始末
+*/
+static void cleanup(void)
+{
+  free(image);
+}
+
+/*
 ** 初期化
 */
 static void init(void)
@@ -239,6 +243,8 @@ static void init(void)
   assert(image);
 
   glClearColor(1.0, 1.0, 1.0, 0.0);
+
+  atexit(cleanup);
 }
 
 /*
