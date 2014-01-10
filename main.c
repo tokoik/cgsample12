@@ -62,9 +62,9 @@ void texture(double *tcol, double s, double t)
 
   i = (int)((1.0 - t) * (double)(texheight - 1)) * texwidth + (int)(s * (double)(texwidth - 1));
 
-  tcol[0] = (double)image[i][0] * 0.00392156862745098;
+  tcol[0] = (double)image[i][2] * 0.00392156862745098;
   tcol[1] = (double)image[i][1] * 0.00392156862745098;
-  tcol[2] = (double)image[i][2] * 0.00392156862745098;
+  tcol[2] = (double)image[i][0] * 0.00392156862745098;
 }
 
 /* 開いたウィンドウのサイズ */
