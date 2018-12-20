@@ -1,7 +1,7 @@
-/*
-** OpenGL/GLUT ‚ğg‚Á‚Ä“_‚ğ‘Å‚ÂƒvƒƒOƒ‰ƒ€
-** }Œ`‚ğ•`‚­ draw() ‚ğ point() ‚ğg‚Á‚Äì¬‚µC
-** ‚»‚ê‚ğ‚±‚ÌƒvƒƒOƒ‰ƒ€‚ÆƒŠƒ“ƒN‚·‚éiƒXƒeƒbƒv“®ì”ÅEƒeƒNƒXƒ`ƒƒ•t‚«j
+ï»¿/*
+** OpenGL/GLUT ã‚’ä½¿ã£ã¦ç‚¹ã‚’æ‰“ã¤ãƒ—ãƒ­ã‚°ãƒ©ãƒ 
+** å›³å½¢ã‚’æã draw() ã‚’ point() ã‚’ä½¿ã£ã¦ä½œæˆã—ï¼Œ
+** ãã‚Œã‚’ã“ã®ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã¨ãƒªãƒ³ã‚¯ã™ã‚‹ï¼ˆã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç‰ˆãƒ»ãƒ†ã‚¯ã‚¹ãƒãƒ£ä»˜ãï¼‰
 */
 
 #include <stdio.h>
@@ -11,7 +11,7 @@
 #  pragma warning(disable:4819)
 #  pragma warning(disable:4996)
 //#  pragma comment(linker, "/subsystem:\"windows\" /entry:\"mainCRTStartup\"")
-#  include "glut.h"
+#  include "freeglut.h"
 #elif defined(X11)
 #  include <GL/glut.h>
 #elif defined(__APPLE__)
@@ -22,15 +22,15 @@
 #include "glext.h"
 
 /*
-** —^‚¦‚ç‚ê‚½—Ìˆæ‚ğÀÛ‚ÉƒŒƒ“ƒ_ƒŠƒ“ƒO‚·‚éŠÖ”
-** point() ‚ğg‚Á‚ÄŠO•”ŠÖ”‚Æ‚µ‚Ä’è‹`‚·‚é
-** ˆø”‚ÍƒEƒBƒ“ƒhƒE‚Ì•‚Æ‚‚³
+** ä¸ãˆã‚‰ã‚ŒãŸé ˜åŸŸã‚’å®Ÿéš›ã«ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°ã™ã‚‹é–¢æ•°
+** point() ã‚’ä½¿ã£ã¦å¤–éƒ¨é–¢æ•°ã¨ã—ã¦å®šç¾©ã™ã‚‹
+** å¼•æ•°ã¯ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å¹…ã¨é«˜ã•
 */
 extern void draw(int, int);
 
 /*
-** “_ (x, y) ‚ÉF c ‚Å“_‚ğ‘Å‚Â
-** trace() ‚Åg—p‚·‚é
+** ç‚¹ (x, y) ã«è‰² c ã§ç‚¹ã‚’æ‰“ã¤
+** trace() ã§ä½¿ç”¨ã™ã‚‹
 */
 void point(int x, int y, const double *c)
 {
@@ -38,14 +38,26 @@ void point(int x, int y, const double *c)
   glVertex2i(x, y);
 }
 
-/* ƒeƒNƒXƒ`ƒƒ */
+static int used = 0;
+
+/*
+** çµŒéæ™‚é–“ã‚’æ±‚ã‚ã‚‹ (ms)
+** draw() ã§ä½¿ç”¨ã™ã‚‹
+*/
+int elapsed(void)
+{
+  used = -1;
+  return glutGet(GLUT_ELAPSED_TIME);
+}
+
+/* ãƒ†ã‚¯ã‚¹ãƒãƒ£ */
 static unsigned char (*image)[3];
 static GLsizei texwidth, texheight;
 static GLenum texformat;
 
 /*
-** ƒeƒNƒXƒ`ƒƒÀ•W (x, y) ‚ÌƒeƒNƒXƒ`ƒƒ‚ğƒTƒ“ƒvƒŠƒ“ƒO‚µ‚Ä
-** ˆø” c ‚ÉŠi”[‚·‚é
+** ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™ (x, y) ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ã‚µãƒ³ãƒ—ãƒªãƒ³ã‚°ã—ã¦
+** å¼•æ•° c ã«æ ¼ç´ã™ã‚‹
 */
 void texture(double *tcol, double s, double t)
 {
@@ -67,12 +79,12 @@ void texture(double *tcol, double s, double t)
   tcol[2] = (double)image[i][0] * 0.00392156862745098;
 }
 
-/* ŠJ‚¢‚½ƒEƒBƒ“ƒhƒE‚ÌƒTƒCƒY */
+/* é–‹ã„ãŸã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ã‚µã‚¤ã‚º */
 static int width, height;
 
 /*
-** glut ‚ğ—p‚¢‚½•\¦ƒvƒƒOƒ‰ƒ€
-** display() “à‚Å trace() ‚ğŒÄ‚Ño‚µ‚Ä‚¢‚é
+** glut ã‚’ç”¨ã„ãŸè¡¨ç¤ºãƒ—ãƒ­ã‚°ãƒ©ãƒ 
+** display() å†…ã§ trace() ã‚’å‘¼ã³å‡ºã—ã¦ã„ã‚‹
 */
 static void display(void)
 {
@@ -84,8 +96,8 @@ static void display(void)
 }
 
 /*
-** resise() ‚ÅƒEƒBƒ“ƒhƒE‚Ì•‚Æ‚‚³‚ğ“¾‚é
-** ƒEƒBƒ“ƒhƒE‚ÌÀ•WŒn‚ğƒrƒ…[ƒ|[ƒgio—Í‰æ‘œj‚Æˆê’v‚³‚¹‚é
+** resise() ã§ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å¹…ã¨é«˜ã•ã‚’å¾—ã‚‹
+** ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®åº§æ¨™ç³»ã‚’ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆï¼ˆå‡ºåŠ›ç”»åƒï¼‰ã¨ä¸€è‡´ã•ã›ã‚‹
 */
 static void resize(int w, int h)
 {
@@ -95,7 +107,7 @@ static void resize(int w, int h)
 }
 
 /*
-** q, Q, ESC ƒL[‚ÅI—¹‚·‚é
+** q, Q, ESC ã‚­ãƒ¼ã§çµ‚äº†ã™ã‚‹
 */
 static void keyboard(unsigned char key, int x, int y)
 {
@@ -112,7 +124,7 @@ static void keyboard(unsigned char key, int x, int y)
 }
 
 /*
-** TGA ƒtƒ@ƒCƒ‹ (8/16/24/32bit) ‚Ì“Ç‚İ‚İ
+** TGA ãƒ•ã‚¡ã‚¤ãƒ« (8/16/24/32bit) ã®èª­ã¿è¾¼ã¿
 */
 unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum *format)
 {
@@ -120,29 +132,29 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
   size_t depth, size;
   FILE *fp;
 
-  // ƒtƒ@ƒCƒ‹‚ğŠJ‚­
+  // ãƒ•ã‚¡ã‚¤ãƒ«ã‚’é–‹ã
   fp = fopen(name, "rb");
   if (fp == NULL)
   {
-    // ŠJ‚¯‚È‚©‚Á‚½
+    // é–‹ã‘ãªã‹ã£ãŸ
     fprintf(stderr, "Waring: Can't open file: %s\n", name);
     return 0;
   }
 
-  // ƒwƒbƒ_‚Ì“Ç‚İ‚İ
+  // ãƒ˜ãƒƒãƒ€ã®èª­ã¿è¾¼ã¿
   if (fread(header, sizeof header, 1, fp) != 1)
   {
-    // ƒwƒbƒ_‚Ì“Ç‚İ‚İ‚É¸”s‚µ‚½
+    // ãƒ˜ãƒƒãƒ€ã®èª­ã¿è¾¼ã¿ã«å¤±æ•—ã—ãŸ
     fprintf(stderr, "Waring: Can't read file header: %s\n", name);
     fclose(fp);
     return 0;
   }
 
-  // •‚Æ‚‚³
+  // å¹…ã¨é«˜ã•
   *width = header[13] << 8 | header[12];
   *height = header[15] << 8 | header[14];
 
-  // [“x
+  // æ·±åº¦
   depth = header[16] / 8;
   switch (depth)
   {
@@ -164,20 +176,20 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
     return 0;
   }
 
-  // ƒf[ƒ^ƒTƒCƒY
+  // ãƒ‡ãƒ¼ã‚¿ã‚µã‚¤ã‚º
   size = *width * *height * depth;
 
-  // ƒƒ‚ƒŠ‚ÌŠm•Û
+  // ãƒ¡ãƒ¢ãƒªã®ç¢ºä¿
   buffer = (GLubyte *)malloc(size);
   if (buffer == NULL)
   {
-    // ƒƒ‚ƒŠ‚ª‘«‚ç‚È‚©‚Á‚½
+    // ãƒ¡ãƒ¢ãƒªãŒè¶³ã‚‰ãªã‹ã£ãŸ
     fprintf(stderr, "Waring: Too large file: %s\n", name);
     fclose(fp);
     return 0;
   }
 
-  // ƒf[ƒ^‚Ì“Ç‚İ‚İ
+  // ãƒ‡ãƒ¼ã‚¿ã®èª­ã¿è¾¼ã¿
   if (header[2] & 8)
   {
     // RLE
@@ -209,33 +221,51 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
   }
   else
   {
-    // ”ñˆ³k
+    // éåœ§ç¸®
     fread(buffer, size, 1, fp);
   }
 
-  // “Ç‚İ‚İƒ`ƒFƒbƒN
+  // èª­ã¿è¾¼ã¿ãƒã‚§ãƒƒã‚¯
   if (ferror(fp))
   {
-    // “Ç‚İ‚İ‚É¸”s‚µ‚½
+    // èª­ã¿è¾¼ã¿ã«å¤±æ•—ã—ãŸ
     fprintf(stderr, "Waring: Can't read image data: %s\n", name);
   }
 
-  // ƒtƒ@ƒCƒ‹‚ğ•Â‚¶‚é
+  // ãƒ•ã‚¡ã‚¤ãƒ«ã‚’é–‰ã˜ã‚‹
   fclose(fp);
 
   return buffer;
 }
 
 /*
-** Œãn––
+** å¾Œå§‹æœ«
 */
 static void cleanup(void)
 {
   free(image);
+
+  if (!used)
+  {
+#if defined(WIN32)
+    MessageBox(NULL, TEXT("ã§ã‚‚ã“ã‚Œå»å¹´ã®å®¿é¡Œã ã£ãŸã‚Šã—ãªã„ï¼Ÿ"),
+      TEXT("ã‚³ãƒ³ãƒ”ãƒ¥ãƒ¼ã‚¿ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚¹"), MB_OK);
+#else
+    puts("ã§ã‚‚ã“ã‚Œå»å¹´ã®å®¿é¡Œã ã‚ˆã­");
+#endif
+  }
 }
 
 /*
-** ‰Šú‰»
+** ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
+*/
+static void idle(void)
+{
+  glutPostRedisplay();
+}
+
+/*
+** åˆæœŸåŒ–
 */
 static void init(void)
 {
@@ -248,18 +278,23 @@ static void init(void)
 }
 
 /*
-** glut/OpenGL ‚Ì‰Šú‰»‚ÆÀs
+** glut/OpenGL ã®åˆæœŸåŒ–ã¨å®Ÿè¡Œ
 */
 int main(int argc, char *argv[])
 {
   glutInit(&argc, argv);
   glutInitWindowSize(320, 240);
   glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE);
+#if !defined(__APPLE__)
+  glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
+#endif
   glutCreateWindow("CG sample");
-  glutKeyboardFunc(keyboard);
-  glutReshapeFunc(resize);
   glutDisplayFunc(display);
+  glutReshapeFunc(resize);
+  glutKeyboardFunc(keyboard);
+  glutIdleFunc(idle);
   init();
+  glutGet(GLUT_ELAPSED_TIME);
   glutMainLoop();
   return 0;
 }

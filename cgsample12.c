@@ -1,27 +1,30 @@
-/* (x, y) �ɐF c �œ_��ł֐� (���Œ�`���Ă���) */
+﻿/* (x, y) に色 c で点を打つ関数 (他で定義している) */
 extern void point(int x, int y, const double *c);
 
-/* �e�N�X�`�����W (s, t) �̐F�����o���� tcol �Ɋi�[����֐� (���Œ�`���Ă���) */
+/* 経過時間を ms で返す (他で定義している) */
+extern int elapsed(void);
+
+/* テクスチャ座標 (s, t) の色を取り出して tcol に格納する関数 (他で定義している) */
 extern void texture(double *tcol, double s, double t);
 
-/* ���w���C�u�����͑����g���Ǝv�� */
+/* 数学ライブラリは多分使うと思う */
 #include <math.h>
 
-/* int �^�̍ő�l INT_MAX �� limits.h �̒��Œ�`����Ă��� */
+/* int 型の最大値 INT_MAX は limits.h の中で定義されている */
 #include <limits.h>
 
-/* �f�v�X�o�b�t�@ */
-#  define DWIDTH 2048          /* �f�B�X�v���C�̉������̉�f�� */
-#  define DHEIGHT 2048         /* �f�B�X�v���C�̏c�����̉�f�� */
-static int dbuffer[DHEIGHT][DWIDTH];    /* �{���� unsigned int */
+/* デプスバッファ */
+#  define DWIDTH 2048          /* ディスプレイの横方向の画素数 */
+#  define DHEIGHT 2048         /* ディスプレイの縦方向の画素数 */
+static int dbuffer[DHEIGHT][DWIDTH];    /* 本当は unsigned int */
 
 /*
-** �f�v�X�o�b�t�@�̃N���A
+** デプスバッファのクリア
 */
 static void zClear(int width, int height)
 {
   /*
-  ** dbuffer �� width�~height �͈̔͂� INT_MAX �������鏈������������
+  ** dbuffer の width×height の範囲に INT_MAX を代入する処理を実装する
   */
   int x, y;
 
@@ -35,7 +38,7 @@ static void zClear(int width, int height)
 }
 
 /*
-** (x0, y, z0), (x1, y, z1) �����Ԑ�������
+** (x0, y, z0), (x1, y, z1) を結ぶ線を引く
 */
 static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], double (*c)[3], double (*t)[2])
 {
@@ -54,7 +57,7 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
   {
     int x = x0;
     /*
-    ** x �� 1 �������Ƃ��� z �̑��������߂邽�߂̏����̏�������������
+    ** x を 1 増したときの z の増分を求めるための準備の処理を実装する
     */
     int dz = z1 - z0;
     int mz = ((dz >= 0) ? dz : dz - dx + 1) / dx;
@@ -66,11 +69,11 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
     for (;;)
     {
       /*
-      ** z �l�����̉�f�ɂ�����f�v�X�o�b�t�@�̒l dbuffer[y][x]
-      ** ��菬�����������_��`��, ���̎��� z �l�� dbuffer[y][x]
-      ** �ɑ������
+      ** z 値がこの画素におけるデプスバッファの値 dbuffer[y][x]
+      ** より小さい時だけ点を描き, その時の z 値を dbuffer[y][x]
+      ** に代入する
       */
-      if (z < dbuffer[y][x])
+      if (y >= 0 && y < DHEIGHT && x >= 0 && x < DWIDTH && z < dbuffer[y][x])
       {
         double dx = x - a[0][0];
         double dy = y - a[0][1];
@@ -81,26 +84,26 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
         double ts, tt, tcol[3];
 
         /*
-        ** �R���_�̐F c[0], c[1], c[2] �� u, v �ŕ�Ԃ���,
-        ** ��f�̐F col �����߂�
+        ** ３頂点の色 c[0], c[1], c[2] を u, v で補間して,
+        ** 画素の色 col を求める
         */
         col[0] = c[0][0] * w + c[1][0] * u + c[2][0] * v;
         col[1] = c[0][1] * w + c[1][1] * u + c[2][1] * v;
         col[2] = c[0][2] * w + c[1][2] * u + c[2][2] * v;
 
         /*
-        ** (1) �R���_�̃e�N�X�`�����W t[0], t[1], t[2] �� u, v �ŕ�Ԃ���,
-        **     �����Ώۂ̉�f�ɑΉ�����e�N�X�`�����W (ts, tt) �����߂�
+        ** (1) ３頂点のテクスチャ座標 t[0], t[1], t[2] を u, v で補間して,
+        **     処理対象の画素に対応するテクスチャ座標 (ts, tt) を求める
         */
 
         /*
-        ** (2) ���߂��e�N�X�`�����W (ts, tt) �̈ʒu�̃e�N�X�`���̉�f�l��
-        **     �z��ϐ� tcol �Ɋi�[����
-        **     ��f�l�̎��o���ɂ͊֐� texture() ���g��
+        ** (2) 求めたテクスチャ座標 (ts, tt) の位置のテクスチャの画素値を
+        **     配列変数 tcol に格納する
+        **     画素値の取り出しには関数 texture() を使う
         */
 
         /*
-        ** (3) ���ˌ����x col �̊e�v�f�Ƀe�N�X�`���̉�f�F tcol �̊e�v�f���悶��
+        ** (3) 反射光強度 col の各要素にテクスチャの画素色 tcol の各要素を乗じる
         */
 
         point(x, y, col);
@@ -110,7 +113,7 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
       if (++x > x1) break;
 
       /*
-      ** x �� 1 �������Ƃ��� z �̒l�����߂�
+      ** x を 1 増したときの z の値を求める
       */
       z += mz;
       if ((ez += az) <= 0)
@@ -123,7 +126,7 @@ static void hline3D(int x0, int z0, int x1, int z1, int y, double (*a)[2], doubl
 }
 
 /*
-** (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) �𒸓_�Ƃ���O�p�`��F c �ŕ`��
+** (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) を頂点とする三角形を色 c で描く
 */
 static void triangle3D(
   int x0, int y0, int z0,
@@ -163,7 +166,7 @@ static void triangle3D(
   a[2][0] /= b;
   a[2][1] /= b;
 
-  /* �R���_�̕��בւ� (y0 < y1 < y2) */
+  /* ３頂点の並べ替え (y0 < y1 < y2) */
   if (y1 < y0)
   {
     int t;
@@ -188,7 +191,7 @@ static void triangle3D(
 
   y = y0;
 
-  /* ���ґ� */
+  /* 長編側 */
   if ((dy2 = y2 - y0) > 0)
   {
     int hx2 = x0;
@@ -205,7 +208,7 @@ static void triangle3D(
     int bz2 = dy2 << 1;
     int ez2 = dy2;
 
-    /* �Z�ӂ̏㔼�� */
+    /* 短辺の上半分 */
     if ((dy1 = y1 - y0) > 0)
     {
       int hx1 = x0;
@@ -224,7 +227,7 @@ static void triangle3D(
 
       do
       {
-        /* �������o�� */
+        /* 水平線出力 */
         hline3D(hx1, hz1, hx2, hz2, y++, a, c, t);
 
         hx2 += mx2;
@@ -258,7 +261,7 @@ static void triangle3D(
       while (--dy1 > 0);
     }
 
-    /* �Z�ӂ̉����� */
+    /* 短辺の下半分 */
     if ((dy1 = y2 - y1) > 0)
     {
       int hx1 = x1;
@@ -277,7 +280,7 @@ static void triangle3D(
 
       do
       {
-        /* �������o�� */
+        /* 水平線出力 */
         hline3D(hx1, hz1, hx2, hz2, y++, a, c, t);
 
         hx2 += mx2;
@@ -314,7 +317,7 @@ static void triangle3D(
 }
 
 /*
-** ���W�ϊ��F�x�N�g�� v2 �� �x�N�g�� v1 �ɍs�� m ���|��������
+** 座標変換：ベクトル v2 ← ベクトル v1 に行列 m を掛けた結果
 */
 static void transform(double v2[], double m[][4], double v1[])
 {
@@ -330,7 +333,7 @@ static void transform(double v2[], double m[][4], double v1[])
 }
 
 /*
-** �s��̐ρF�s�� m3 �� �s�� m1 �ƍs�� m2 �̐�
+** 行列の積：行列 m3 ← 行列 m1 と行列 m2 の積
 */
 static void multiply(double m3[][4], double m1[][4], double m2[][4])
 {
@@ -351,12 +354,12 @@ static void multiply(double m3[][4], double m1[][4], double m2[][4])
 }
 
 /*
-** ���s�ړ��F�s�� m �� (x, y, z) �ɕ��s�ړ�����ϊ��s��
+** 平行移動：行列 m ← (x, y, z) に平行移動する変換行列
 */
 static void setTranslation(double m[][4], double x, double y, double z)
 {
   /*
-  ** �S�~�S�v�f�̔z�� m �̌X�̗v�f�ɒl��ݒ肷��v���O����������
+  ** ４×４要素の配列 m の個々の要素に値を設定するプログラムを書く
   */
   m[0][0] = 1.0;  m[0][1] = 0.0;  m[0][2] = 0.0;  m[0][3] = x;
   m[1][0] = 0.0;  m[1][1] = 1.0;  m[1][2] = 0.0;  m[1][3] = y;
@@ -365,12 +368,12 @@ static void setTranslation(double m[][4], double x, double y, double z)
 }
 
 /*
-** �g��k���F�s�� m �� ���_���S�� (a, b, c) �{����ϊ��s��
+** 拡大縮小：行列 m ← 原点中心に (a, b, c) 倍する変換行列
 */
 static void setScale(double m[][4], double a, double b, double c)
 {
   /*
-  ** �S�~�S�v�f�̔z�� m �̌X�̗v�f�ɒl��ݒ肷��v���O����������
+  ** ４×４要素の配列 m の個々の要素に値を設定するプログラムを書く
   */
   m[0][0] = a;    m[0][1] = 0.0;  m[0][2] = 0.0;  m[0][3] = 0.0;
   m[1][0] = 0.0;  m[1][1] = b;    m[1][2] = 0.0;  m[1][3] = 0.0;
@@ -378,15 +381,15 @@ static void setScale(double m[][4], double a, double b, double c)
   m[3][0] = 0.0;  m[3][1] = 0.0;  m[3][2] = 0.0;  m[3][3] = 1.0;
 }
 
-#define PI 3.14159265358979323846                       /* �~������ */
+#define PI 3.14159265358979323846                       /* 円周率π */
 
 /*
-** x �����S�̉�]�F�s�� m �� x ���𒆐S�ɂ��� angle �x��]����ϊ��s��
+** x 軸中心の回転：行列 m ← x 軸を中心にして angle 度回転する変換行列
 */
 static void setRotationX(double m[][4], double angle)
 {
   /*
-  ** �S�~�S�v�f�̔z�� m �̌X�̗v�f�� X �����S�̉�]�s��̒l��ݒ肷��
+  ** ４×４要素の配列 m の個々の要素に X 軸中心の回転行列の値を設定する
   */
   double rad = angle * PI / 180.0;
   double c = cos(rad);
@@ -399,12 +402,12 @@ static void setRotationX(double m[][4], double angle)
 }
 
 /*
-** y �����S�̉�]�F�s�� m �� y ���𒆐S�ɂ��� angle �x��]����ϊ��s��
+** y 軸中心の回転：行列 m ← y 軸を中心にして angle 度回転する変換行列
 */
 static void setRotationY(double m[][4], double angle)
 {
   /*
-  ** �S�~�S�v�f�̔z�� m �̌X�̗v�f�� Y �����S�̉�]�s��̒l��ݒ肷��
+  ** ４×４要素の配列 m の個々の要素に Y 軸中心の回転行列の値を設定する
   */
   double rad = angle * PI / 180.0;
   double c = cos(rad);
@@ -417,12 +420,12 @@ static void setRotationY(double m[][4], double angle)
 }
 
 /*
-** z �����S�̉�]�F�s�� m �� z ���𒆐S�ɂ��� angle �x��]����ϊ��s��
+** z 軸中心の回転：行列 m ← z 軸を中心にして angle 度回転する変換行列
 */
 static void setRotationZ(double m[][4], double angle)
 {
   /*
-  ** �S�~�S�v�f�̔z�� m �̌X�̗v�f�� Z �����S�̉�]�s��̒l��ݒ肷��
+  ** ４×４要素の配列 m の個々の要素に Z 軸中心の回転行列の値を設定する
   */
   double rad = angle * PI / 180.0;
   double c = cos(rad);
@@ -435,16 +438,16 @@ static void setRotationZ(double m[][4], double angle)
 }
 
 /*
-** �C�ӎ����S�̉�]
-**     �x�N�g�� (x, y, z) �𒆐S�� angle �x��]����
-**     �ϊ��s��� r �ɐݒ肷��
+** 任意軸中心の回転
+**     ベクトル (x, y, z) を中心に angle 度回転する
+**     変換行列を r に設定する
 */
 static void setRotation(double r[][4], double x, double y, double z, double angle)
 {
   /*
-  ** Step 1. (x, y, z) ������]���i�P�ʍs��j�ɕϊ�����
-  ** Step 2. angle �̒P�ʂ� radian �ɕϊ�����
-  ** Step 3. �S�~�S�v�f�̔z�� m �̌X�̗v�f�ɕ����]�����S�̉�]�s��̒l��ݒ肷��
+  ** Step 1. (x, y, z) を方向余弦（単位行列）に変換する
+  ** Step 2. angle の単位を radian に変換する
+  ** Step 3. ４×４要素の配列 m の個々の要素に方向余弦中心の回転行列の値を設定する
   */
   double a = sqrt(x * x + y * y + z * z);
 
@@ -481,15 +484,15 @@ static void setRotation(double r[][4], double x, double y, double z, double angl
 }
 
 /*
-** �����ϊ�
-**     ��p fovy���œ��e���s�Ȃ������ϊ��s��� m �ɐݒ肷��
+** 透視変換
+**     画角 fovy°で投影を行なう透視変換行列を m に設定する
 */
 static void setPerspective(double m[][4], double fovy, double aspect, double zNear, double zFar)
 {
   /*
-  ** zNear �̈ʒu�ɂ���O���ʂ� zFar �̈ʒu�ɂ������ʂ̊Ԃ̋�Ԃɂ���}�`��
-  ** ��p fovy���őO���ʂ̈ʒu�ɂ���X�N���[���ɓ��e����ϊ��s��� m �ɋ��߂�
-  ** ��ʂ̏c����� aspect �Ƃ���
+  ** zNear の位置にある前方面と zFar の位置にある後方面の間の空間にある図形を
+  ** 画角 fovy°で前方面の位置にあるスクリーンに投影する変換行列を m に求める
+  ** 画面の縦横比は aspect とする
   */
   double dz = zFar - zNear;
 
@@ -511,9 +514,9 @@ static void setPerspective(double m[][4], double fovy, double aspect, double zNe
 }
 
 /*
-** �r���[�ϊ�
-**     ���_ (ex, ey, ez) ����ڕW�_ (tx, ty, tz) ��������� (ux, uy, uz) �Ƃ���
-**     ����ϊ��s��� m �ɐݒ肷��
+** ビュー変換
+**     視点 (ex, ey, ez) から目標点 (tx, ty, tz) を上方向を (ux, uy, uz) として
+**     見る変換行列を m に設定する
 */
 static void lookAt(double m[][4],
   double ex, double ey, double ez,
@@ -522,13 +525,13 @@ static void lookAt(double m[][4],
   )
 {
   /*
-  ** Step 1. ���_�̈ʒu�Ƌt�����ɕ��s�ړ�����ϊ��s������߂�
-  ** Step 2. ���_�ƖڕW�_�̈ʒu���狁�܂鎋���̉�]�s������߂�
-  ** Step 3. �������|���āA���ʂ� m �Ɋi�[����
+  ** Step 1. 視点の位置と逆方向に平行移動する変換行列を求める
+  ** Step 2. 視点と目標点の位置から求まる視線の回転行列を求める
+  ** Step 3. これらを掛けて、結果を m に格納する
   */
   double l;
 
-  // z �� = e - t
+  // z 軸 = e - t
   tx = ex - tx;
   ty = ey - ty;
   tz = ez - tz;
@@ -538,7 +541,7 @@ static void lookAt(double m[][4],
   m[2][1] = ty / l;
   m[2][2] = tz / l;
 
-  // x �� = u x z ��
+  // x 軸 = u x z 軸
   tx = uy * m[2][2] - uz * m[2][1];
   ty = uz * m[2][0] - ux * m[2][2];
   tz = ux * m[2][1] - uy * m[2][0];
@@ -548,32 +551,32 @@ static void lookAt(double m[][4],
   m[0][1] = ty / l;
   m[0][2] = tz / l;
 
-  // y �� = z �� x x ��
+  // y 軸 = z 軸 x x 軸
   m[1][0] = m[2][1] * m[0][2] - m[2][2] * m[0][1];
   m[1][1] = m[2][2] * m[0][0] - m[2][0] * m[0][2];
   m[1][2] = m[2][0] * m[0][1] - m[2][1] * m[0][0];
 
-  // ���s�ړ�
+  // 平行移動
   m[0][3] = -(ex * m[0][0] + ey * m[0][1] + ez * m[0][2]);
   m[1][3] = -(ex * m[1][0] + ey * m[1][1] + ez * m[1][2]);
   m[2][3] = -(ex * m[2][0] + ey * m[2][1] + ez * m[2][2]);
 
-  // �c��
+  // 残り
   m[3][0] = m[3][1] = m[3][2] = 0.0;
   m[3][3] = 1.0;
 }
 
 /*
-** ���e�ɂ���ĉ�ʏ�̍��W�l�����߂�
-**     v: ���W�l�̔z��i���_�\�j, m: �ϊ��s��
-**     s: ��ʏ�̍��W�l�̔z��, n: ���W���i���_���j
+** 投影によって画面上の座標値を求める
+**     v: 座標値の配列（頂点表）, m: 変換行列
+**     s: 画面上の座標値の配列, n: 座標数（頂点数）
 */
 static void projection(double t[][4], double m[][4], double v[][4], int n)
 {
   /*
-  ** ���� v �ŗ^����ꂽ n �̂S�v�f�̔z��i�Q�����z��j��
-  ** �X�̗v�f������ m �ŗ^����ꂽ�S�~�S�v�f�̔z��i�ϊ��s��j
-  ** �ō��W�ϊ����C���� t �ŗ^����ꂽ�z��̊e�v�f�Ɋi�[����
+  ** 引数 v で与えられた n 個の４要素の配列（２次元配列）の
+  ** 個々の要素を引数 m で与えられた４×４要素の配列（変換行列）
+  ** で座標変換し，引数 t で与えられた配列の各要素に格納する
   */
   int i;
 
@@ -581,81 +584,81 @@ static void projection(double t[][4], double m[][4], double v[][4], int n)
 }
 
 /*
-** �A�e�t��
-**     �@���� n, �����̕����� l �Ƃ����Ƃ��̔��ˌ����x������ itot �ɋ��߂�
+** 陰影付け
+**     法線を n, 光源の方向を l としたときの反射光強度を引数 itot に求める
 */
-static void shading(double itot[3], /* ���ˌ����x Itot  */
-  double n[3],        /* �@�������@�@�@�@�@�@�@�@ N     */
-  double l[3],        /* ���������@�@�@�@�@�@�@�@ L     */ 
-  double ldiff[3],    /* �������x�̊g�U���ˌ����� Ldiff */
-  double lspec[3],    /* �������x�̋��ʔ��ˌ����� Lspec */
-  double lamb[3],     /* �������x�@�@�@�@�@�@�@ Lamb  */
-  double kdiff[3],    /* �g�U���ˌW���@�@�@�@�@�@ Kdiff */
-  double kspec[3],    /* ���ʔ��ˌW���@�@�@�@�@�@ Kspec */
-  double kshi,        /* �P���W���@�@�@�@�@�@�@�@ Kshi  */
-  double kamb[3]      /* �����ɑ΂��锽�ˌW���@ Kamb  */
+static void shading(double itot[3], /* 反射光強度 Itot  */
+  double n[3],        /* 法線方向　　　　　　　　 N     */
+  double l[3],        /* 光線方向　　　　　　　　 L     */ 
+  double ldiff[3],    /* 光源強度の拡散反射光成分 Ldiff */
+  double lspec[3],    /* 光源強度の鏡面反射光成分 Lspec */
+  double lamb[3],     /* 環境光強度　　　　　　　 Lamb  */
+  double kdiff[3],    /* 拡散反射係数　　　　　　 Kdiff */
+  double kspec[3],    /* 鏡面反射係数　　　　　　 Kspec */
+  double kshi,        /* 輝き係数　　　　　　　　 Kshi  */
+  double kamb[3]      /* 環境光に対する反射係数　 Kamb  */
   )
 {
   double rdiff, rspec, r[3];
   double idiff[3], ispec[3], iamb[3];
 
   /*
-  ** rdiff �ɖ@�� N �ƌ������� L �̓��ς����߂Ȃ���
+  ** rdiff に法線 N と光源方向 L の内積を求めなさい
   */
   rdiff = n[0] * l[0] + n[1] * l[1] + n[2] * l[2];
 
   /*
-  ** r �ɖ@�� N �̖ʂ� L �̕������瓞��������ˌ��̐����˕���
-  ** R �����߂Ȃ���
+  ** r に法線 N の面に L の方向から到来する入射光の正反射方向
+  ** R を求めなさい
   */
   r[0] = 2.0 * rdiff * n[0] - l[0];
   r[1] = 2.0 * rdiff * n[1] - l[1];
   r[2] = 2.0 * rdiff * n[2] - l[2];
 
   /*
-  ** ���_���� V �� (0, 0, 1) �Ƃ��āC���ˌ��̐����˕��� R ��
-  ** ���_���� V �Ƃ̓��ς� rspec �ɋ��߂Ȃ���
+  ** 視点方向 V を (0, 0, 1) として，入射光の正反射方向 R と
+  ** 視点方向 V との内積を rspec に求めなさい
   */
   rspec = r[2];
 
   /*
-  ** rdiff �����Ȃ� rdiff �� 0 �ɂ��Ȃ��� �� max(N�EL, 0)
+  ** rdiff が負なら rdiff を 0 にしなさい → max(N・L, 0)
   */
   if (rdiff < 0.0) rdiff = 0.0;
 
   /*
-  ** rspec �����Ȃ� rspec �� 0 �ɂ��Ȃ��� �� max(R�EV, 0)
-  ** ���̌� rspec �� kshi �悵�� rspec �Ɋi�[���Ȃ���
-  ** C ����łׂ͂���ɐ��w�֐� pow() ���g��
+  ** rspec が負なら rspec を 0 にしなさい → max(R・V, 0)
+  ** その後 rspec を kshi 乗して rspec に格納しなさい
+  ** C 言語ではべき乗に数学関数 pow() を使う
   */
   if (rspec < 0.0) rspec = 0.0;
   rspec = pow(rspec, kshi);
 
   /*
-  ** �g�U���ˌ����x Idiff �� idiff �ɋ��߂Ȃ���
+  ** 拡散反射光強度 Idiff を idiff に求めなさい
   */
   idiff[0] = rdiff * kdiff[0] * ldiff[0];
   idiff[1] = rdiff * kdiff[1] * ldiff[1];
   idiff[2] = rdiff * kdiff[2] * ldiff[2];
 
   /*
-  ** ���ʔ��ˌ����x Ispec �� ispec �ɋ��߂Ȃ���
+  ** 鏡面反射光強度 Ispec を ispec に求めなさい
   */
   ispec[0] = rspec * kspec[0] * lspec[0];
   ispec[1] = rspec * kspec[1] * lspec[1];
   ispec[2] = rspec * kspec[2] * lspec[2];
 
   /*
-  ** �����̔��ˌ����x Iamb �� iamb �ɋ��߂Ȃ���
+  ** 環境光の反射光強度 Iamb を iamb に求めなさい
   */
   iamb[0] = kamb[0] * lamb[0];
   iamb[1] = kamb[1] * lamb[1];
   iamb[2] = kamb[2] * lamb[2];
 
   /*
-  ** Idiff, Ispec, Iamb �����ƂɁC���̎O�p�` i �̔��ˌ�
-  ** ���x Itot �����߁C���� itot �Ɋi�[���Ȃ���
-  ** �ȉ������������Ȃ���
+  ** Idiff, Ispec, Iamb をもとに，この三角形 i の反射光
+  ** 強度 Itot を求め，引数 itot に格納しなさい
+  ** 以下を書き換えなさい
   */
   itot[0] = idiff[0] + ispec[0] + iamb[0];
   itot[1] = idiff[1] + ispec[1] + iamb[1];
@@ -663,114 +666,114 @@ static void shading(double itot[3], /* ���ˌ����x Itot  */
 }
 
 /*
-** �t���b�g�V�F�[�f�B���O�i�O�p�`���ƂɉA�e���v�Z�j
-**     ���_�f�[�^�� v, �ʃf�[�^�� f �ŗ^������ nf ���̎O�p�`��
-**     �X�̉A�e���v�Z���Ĉ��� color �Ɋi�[����
-**     �E�g�U���ˌW�� kdiff �Ɗ����ɑ΂��锽�ˌW�� kamb �͎O�p
-**       �`�̐F�Ƃ��ĎO�p�`���Ƃɗ^��������̂Ƃ���
-**     �E���ʔ��ˌW�� kspec �� �P���W�� kshi�͂��ׂĂ̎O�p�`�œ�
-**       ���l��p������̂Ƃ���
+** フラットシェーディング（三角形ごとに陰影を計算）
+**     頂点データが v, 面データが f で与えられる nf 枚の三角形の
+**     個々の陰影を計算して引数 color に格納する
+**     ・拡散反射係数 kdiff と環境光に対する反射係数 kamb は三角
+**       形の色として三角形ごとに与えられるものとする
+**     ・鏡面反射係数 kspec と 輝き係数 kshiはすべての三角形で同
+**       じ値を用いるものとする
 */
-static void flatshading(double color[][3], /* �O�p�`�̐F */
-  double l[3],        /* ���������@�@�@�@�@�@�@�@ L     */ 
-  double ldiff[3],    /* �������x�̊g�U���ˌ����� Ldiff */
-  double lspec[3],    /* �������x�̋��ʔ��ˌ����� Lspec */
-  double lamb[3],     /* �������x�@�@�@�@�@�@�@ Lamb  */
-  double kdiff[][3],  /* �ʂ��Ƃ̊g�U���ˌW���@�@ Kdiff */
-  double kspec[3],    /* ���ʔ��ˌW���@�@�@�@�@�@ Kspec */
-  double kshi,        /* �P���W���@�@�@�@�@�@�@�@ Kshi  */
-  double kamb[][3],   /* �����ɑ΂��锽�ˌW���@ Kamb  */
-  double v[][4],      /* ���_�̎��_���W�ɂ�������W�l�@ */
-  int f[][3],         /* �O�p�`�̒��_�ԍ��@�@�@�@�@�@�@ */
-  int nf              /* �O�p�`�̐��@�@�@�@�@�@�@�@�@   */
+static void flatshading(double color[][3], /* 三角形の色 */
+  double l[3],        /* 光線方向　　　　　　　　 L     */ 
+  double ldiff[3],    /* 光源強度の拡散反射光成分 Ldiff */
+  double lspec[3],    /* 光源強度の鏡面反射光成分 Lspec */
+  double lamb[3],     /* 環境光強度　　　　　　　 Lamb  */
+  double kdiff[][3],  /* 面ごとの拡散反射係数　　 Kdiff */
+  double kspec[3],    /* 鏡面反射係数　　　　　　 Kspec */
+  double kshi,        /* 輝き係数　　　　　　　　 Kshi  */
+  double kamb[][3],   /* 環境光に対する反射係数　 Kamb  */
+  double v[][4],      /* 頂点の視点座標における座標値　 */
+  int f[][3],         /* 三角形の頂点番号　　　　　　　 */
+  int nf              /* 三角形の数　　　　　　　　　   */
   )
 {
   int i;
 
   for (i = 0; i < nf; ++i)
   {
-    /* �O�p�`�̒��_�̔ԍ������o�� */
+    /* 三角形の頂点の番号を取り出す */
     int p0 = f[i][0], p1 = f[i][1], p2 = f[i][2];
-    /* �Q�ӂ̂̃x�N�g�� v1 = w0p1 - w1p0 �� v2 = w0p2 - w2p0 �����߂� */
+    /* ２辺ののベクトル v1 = w0p1 - w1p0 と v2 = w0p2 - w2p0 を求める */
     double v1x = v[p0][3] * v[p1][0] - v[p1][3] * v[p0][0];
     double v1y = v[p0][3] * v[p1][1] - v[p1][3] * v[p0][1];
     double v1z = v[p0][3] * v[p1][2] - v[p1][3] * v[p0][2];
     double v2x = v[p0][3] * v[p2][0] - v[p2][3] * v[p0][0];
     double v2y = v[p0][3] * v[p2][1] - v[p2][3] * v[p0][1];
     double v2z = v[p0][3] * v[p2][2] - v[p2][3] * v[p0][2];
-    /* v1 �� v2 �̊O�ςɂ��@���x�N�g�� N �����߂� */
+    /* v1 と v2 の外積により法線ベクトル N を求める */
     double n[3] = {
       v1y * v2z - v1z * v2y,
       v1z * v2x - v1x * v2z,
       v1x * v2y - v1y * v2x,
     };
-    /* n �̒��������߂� */
+    /* n の長さを求める */
     double a = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
 
     if (a > 0.0)
     {
-      /* �@���x�N�g���𐳋K������ */
+      /* 法線ベクトルを正規化する */
       n[0] /= a;
       n[1] /= a;
       n[2] /= a;
 
-      /* i �Ԗڂ̎O�p�`�̉A�e�����߂� */
+      /* i 番目の三角形の陰影を求める */
       shading(color[i], n, l, ldiff, lspec, lamb, kdiff[i], kspec, kshi, kamb[i]);
     }
   }
 }
 
 /*
-** �O�[���[�V�F�[�f�B���O�i���_���ƂɉA�e���v�Z���ĕ�ԁj
-**     ���_�f�[�^�� v, �ʃf�[�^�� f �ŗ^������ nf ���̎O�p�`��
-**     �X�̒��_�A�e���v�Z���Ĉ��� color �Ɋi�[����
-**     �E�ގ��͂��ׂĂ̎O�p�`�œ����l��p������̂Ƃ���
+** グーローシェーディング（頂点ごとに陰影を計算して補間）
+**     頂点データが v, 面データが f で与えられる nf 枚の三角形の
+**     個々の頂点陰影を計算して引数 color に格納する
+**     ・材質はすべての三角形で同じ値を用いるものとする
 */
-static void gouraudshading(double color[][3], /* ���_�̐F */
-  double l[3],        /* ���������@�@�@�@�@�@�@�@ L     */ 
-  double ldiff[3],    /* �������x�̊g�U���ˌ����� Ldiff */
-  double lspec[3],    /* �������x�̋��ʔ��ˌ����� Lspec */
-  double lamb[3],     /* �������x�@�@�@�@�@�@�@ Lamb  */
-  double kdiff[3],    /* �ʂ��Ƃ̊g�U���ˌW���@�@ Kdiff */
-  double kspec[3],    /* ���ʔ��ˌW���@�@�@�@�@�@ Kspec */
-  double kshi,        /* �P���W���@�@�@�@�@�@�@�@ Kshi  */
-  double kamb[3],     /* �����ɑ΂��锽�ˌW���@ Kamb  */
-  double v[][4],      /* ���_�̎��_���W�ɂ�������W�l�@ */
-  double vn[][3],     /* ���_�̖@���x�N�g���@�@�@�@�@�@ */
-  int nv,             /* ���_�̐��@�@�@�@�@�@�@�@�@�@�@ */
-  int f[][3],         /* �O�p�`�̒��_�ԍ��@�@�@�@�@�@�@ */
-  double vf[][3],     /* �O�p�`�̖@���x�N�g���@�@�@�@�@ */
-  int nf              /* �O�p�`�̐��@�@�@�@�@�@�@�@�@   */
+static void gouraudshading(double color[][3], /* 頂点の色 */
+  double l[3],        /* 光線方向　　　　　　　　 L     */ 
+  double ldiff[3],    /* 光源強度の拡散反射光成分 Ldiff */
+  double lspec[3],    /* 光源強度の鏡面反射光成分 Lspec */
+  double lamb[3],     /* 環境光強度　　　　　　　 Lamb  */
+  double kdiff[3],    /* 面ごとの拡散反射係数　　 Kdiff */
+  double kspec[3],    /* 鏡面反射係数　　　　　　 Kspec */
+  double kshi,        /* 輝き係数　　　　　　　　 Kshi  */
+  double kamb[3],     /* 環境光に対する反射係数　 Kamb  */
+  double v[][4],      /* 頂点の視点座標における座標値　 */
+  double vn[][3],     /* 頂点の法線ベクトル　　　　　　 */
+  int nv,             /* 頂点の数　　　　　　　　　　　 */
+  int f[][3],         /* 三角形の頂点番号　　　　　　　 */
+  double vf[][3],     /* 三角形の法線ベクトル　　　　　 */
+  int nf              /* 三角形の数　　　　　　　　　   */
   )
 {
   int i;
 
   /*
-  ** ���ׂĂ̎O�p�`�̖@���x�N�g�������߂�
+  ** すべての三角形の法線ベクトルを求める
   */
   for (i = 0; i < nf; ++i)
   {
-    /* �O�p�`�̒��_�̔ԍ������o�� */
+    /* 三角形の頂点の番号を取り出す */
     int p0 = f[i][0], p1 = f[i][1], p2 = f[i][2];
-    /* �Q�ӂ̂̃x�N�g�� v1 = w0p1 - w1p0 �� v2 = w0p2 - w2p0 �����߂� */
+    /* ２辺ののベクトル v1 = w0p1 - w1p0 と v2 = w0p2 - w2p0 を求める */
     double v1x = v[p0][3] * v[p1][0] - v[p1][3] * v[p0][0];
     double v1y = v[p0][3] * v[p1][1] - v[p1][3] * v[p0][1];
     double v1z = v[p0][3] * v[p1][2] - v[p1][3] * v[p0][2];
     double v2x = v[p0][3] * v[p2][0] - v[p2][3] * v[p0][0];
     double v2y = v[p0][3] * v[p2][1] - v[p2][3] * v[p0][1];
     double v2z = v[p0][3] * v[p2][2] - v[p2][3] * v[p0][2];
-    /* v1 �� v2 �̊O�ςɂ��@���x�N�g�� N �����߂� */
+    /* v1 と v2 の外積により法線ベクトル N を求める */
     double n[3] = {
       v1y * v2z - v1z * v2y,
       v1z * v2x - v1x * v2z,
       v1x * v2y - v1y * v2x,
     };
-    /* n �̒��������߂� */
+    /* n の長さを求める */
     double a = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
 
     if (a > 0.0)
     {
-      /* �@���x�N�g���𐳋K������ */
+      /* 法線ベクトルを正規化する */
       n[0] /= a;
       n[1] /= a;
       n[2] /= a;
@@ -782,7 +785,7 @@ static void gouraudshading(double color[][3], /* ���_�̐F */
   }
 
   /*
-  ** ���ׂĂ̒��_�̖@���x�N�g���� 0 �ɂ���
+  ** すべての頂点の法線ベクトルを 0 にする
   */
   for (i = 0; i < nv; ++i)
   {
@@ -792,14 +795,14 @@ static void gouraudshading(double color[][3], /* ���_�̐F */
   }
 
   /*
-  ** ���ׂĂ̎O�p�`�ɂ��ĎO�p�`�̖@���x�N�g���𒸓_�̖@���x�N�g���ɉ��Z����
+  ** すべての三角形について三角形の法線ベクトルを頂点の法線ベクトルに加算する
   */
   for (i = 0; i < nf; ++i)
   {
-    /* �O�p�`�̒��_�̔ԍ������o�� */
+    /* 三角形の頂点の番号を取り出す */
     int p0 = f[i][0], p1 = f[i][1], p2 = f[i][2];
 
-    /* ���ꂼ�꒸�_�̖@���x�N�g���ɎO�p�`�̖@���x�N�g�������Z���� */
+    /* それぞれ頂点の法線ベクトルに三角形の法線ベクトルを加算する */
     vn[p0][0] += vf[i][0];
     vn[p0][1] += vf[i][1];
     vn[p0][2] += vf[i][2];
@@ -812,7 +815,7 @@ static void gouraudshading(double color[][3], /* ���_�̐F */
   }
 
   /*
-  ** ���ׂĂ̒��_�̖@���x�N�g���𐳋K������
+  ** すべての頂点の法線ベクトルを正規化する
   */
   for (i = 0; i < nv; ++i)
   {
@@ -828,19 +831,19 @@ static void gouraudshading(double color[][3], /* ���_�̐F */
   }
 
   /*
-  ** ���ׂĂ̒��_�̉A�e�����߂�
+  ** すべての頂点の陰影を求める
   */
   for (i = 0; i < nv; ++i)
   {
-    /* i �Ԗڂ̒��_�̉A�e�����߂� */
+    /* i 番目の頂点の陰影を求める */
     shading(color[i], vn[i], l, ldiff, lspec, lamb, kdiff, kspec, kshi, kamb);
   }
 }
 
 /*
-** �\�ʌ`��̕`��i�O�p�`�\ f �̖ʂ� s �ɗ^����ꂽ���W�l�ŕ`��j
-**     vp: �r���[�|�[�g�ϊ��s��
-**     s: �N���b�s���O���W�l, f: �O�p�`�\, nf: �ʐ�
+** 表面形状の描画（三角形表 f の面を s に与えられた座標値で描画）
+**     vp: ビューポート変換行列
+**     s: クリッピング座標値, f: 三角形表, nf: 面数
 */
 static void surface(double vp[4][4], double s[][4], double c[][3], double t[][2], int f[][3], int nf)
 {
@@ -848,9 +851,9 @@ static void surface(double vp[4][4], double s[][4], double c[][3], double t[][2]
 
   for (i = 0; i < nf; ++i)
   {
-    /* �O�p�`�̒��_�̔ԍ������o�� */
+    /* 三角形の頂点の番号を取り出す */
     int v0 = f[i][0],  v1 = f[i][1],  v2 = f[i][2];
-    /* ���_�̎����W�����߂Đ��������� */
+    /* 頂点の実座標を求めて整数化する */
     int x0 = (int)(s[v0][0] * vp[0][0] / s[v0][3] + vp[0][3] + 0.5);
     int y0 = (int)(s[v0][1] * vp[1][1] / s[v0][3] + vp[1][3] + 0.5);
     int z0 = (int)(s[v0][2] * vp[2][2] / s[v0][3] + vp[2][3] + 0.5);
@@ -860,7 +863,7 @@ static void surface(double vp[4][4], double s[][4], double c[][3], double t[][2]
     int x2 = (int)(s[v2][0] * vp[0][0] / s[v2][3] + vp[0][3] + 0.5);
     int y2 = (int)(s[v2][1] * vp[1][1] / s[v2][3] + vp[1][3] + 0.5);
     int z2 = (int)(s[v2][2] * vp[2][2] / s[v2][3] + vp[2][3] + 0.5);
-    /* �w�ʃ|���S���̏��� */
+    /* 背面ポリゴンの除去 */
     int dx1 = x1 - x0, dy1 = y1 - y0;
     int dx2 = x2 - x0, dy2 = y2 - y0;
     int d = dx1 * dy2 - dx2 * dy1;
@@ -870,24 +873,24 @@ static void surface(double vp[4][4], double s[][4], double c[][3], double t[][2]
 }
 
 /*
-** �`��f�[�^
+** 形状データ
 */
-#define XDIM 15                               /* ���b�V���̏c�̊i�q�̐� */
-#define ZDIM 15                               /* ���b�V���̉��̊i�q�̐� */
-#define NVERTEX (XDIM * ZDIM)                 /* ���b�V���̒��_�̐��@�@ */
-#define NFACE ((XDIM - 1) * (ZDIM - 1) * 2)   /* ���b�V���̎O�p�`���@�@ */
+#define XDIM 15                               /* メッシュの縦の格子の数 */
+#define ZDIM 15                               /* メッシュの横の格子の数 */
+#define NVERTEX (XDIM * ZDIM)                 /* メッシュの頂点の数　　 */
+#define NFACE ((XDIM - 1) * (ZDIM - 1) * 2)   /* メッシュの三角形数　　 */
 
-static double vertex[NVERTEX][4];             /* ���_�f�[�^�@�@�@�@�@�@ */
-static double texcoord[NVERTEX][2];           /* �e�N�X�`�����W�@�@�@�@ */
-static int face[NFACE][3];                    /* �ʁi�O�p�`�j�f�[�^�@�@ */
+static double vertex[NVERTEX][4];             /* 頂点データ　　　　　　 */
+static double texcoord[NVERTEX][2];           /* テクスチャ座標　　　　 */
+static int face[NFACE][3];                    /* 面（三角形）データ　　 */
 
 /*
-** �`��f�[�^�쐬
+** 形状データ作成
 */
 static void wave(double sx, double sy, double sz, double phase)
 {
   /*
-  ** (7) �K�v�ɉ����Ĉȉ�������������
+  ** (7) 必要に応じて以下を書き換える
   */
   
   int i, j, k, l;
@@ -926,113 +929,110 @@ static void wave(double sx, double sy, double sz, double phase)
   }
 }
 
-/* ���_���W */
+/* 視点座標 */
 static double viewing[NVERTEX][4];
 
-/* �N���b�s���O���W */
+/* クリッピング座標 */
 static double clipping[NVERTEX][4];
 
-/* �O�p�`�̉A�e */
+/* 三角形の陰影 */
 static double fcolor[NFACE][3];
 
-/* �O�p�`�̖@���x�N�g�� */
+/* 三角形の法線ベクトル */
 static double fnormal[NFACE][3];
 
-/* ���_�̖@���x�N�g�� */
+/* 頂点の法線ベクトル */
 static double vnormal[NVERTEX][3];
 
-/* ���_�̉A�e */
+/* 頂点の陰影 */
 static double vcolor[NVERTEX][3];
 
-/* ���� */
-static double ldir[] =                        /* �����@�@�@�@�@�@�@ */
+/* 光源 */
+static double ldir[] =                        /* 方向　　　　　　　 */
 {
   0.42426406871192851464,
   0.56568542494923801952,
   0.70710678118654752440,
   0.0
 };
-static double ldiff[] = { 1.0, 1.0, 1.0 };    /* �g�U���ː����̋��x */
-static double lspec[] = { 1.0, 1.0, 1.0 };    /* ���ʔ��ː����̋��x */
-static double lamb[] = { 0.1, 0.1, 0.1 };     /* �������x�@�@�@�@ */
+static double ldiff[] = { 1.0, 1.0, 1.0 };    /* 拡散反射成分の強度 */
+static double lspec[] = { 1.0, 1.0, 1.0 };    /* 鏡面反射成分の強度 */
+static double lamb[] = { 0.1, 0.1, 0.1 };     /* 環境光強度　　　　 */
 
 /*
-** �ގ�
+** 材質
 */
-static double kdiff[] = { 0.8, 0.8, 0.8 };    /* �g�U���ˌW���@�@�@ */
-static double kspec[] = { 0.4, 0.4, 0.4 };    /* ���ʔ��ˌW���@�@�@ */
-static double kshi = 30.0;                    /* �P���W���@�@�@�@�@ */
-static double kamb[] = { 0.8, 0.8, 0.8 };     /* �����̔��ˌW���@ */
+static double kdiff[] = { 0.8, 0.8, 0.8 };    /* 拡散反射係数　　　 */
+static double kspec[] = { 0.4, 0.4, 0.4 };    /* 鏡面反射係数　　　 */
+static double kshi = 30.0;                    /* 輝き係数　　　　　 */
+static double kamb[] = { 0.8, 0.8, 0.8 };     /* 環境光の反射係数　 */
 
 /*
-** �}�`�̕`��
+** 図形の描画
 */
 void draw(int width, int height)
 {
-  double rotation[4][4];                    /* ���̂̉�]�̕ϊ��s�� */
-  double spin[4][4];                        /* �X�s���p�̕ϊ��s��@ */
-  double model[4][4];                       /* ���f���ϊ��s��@�@�@ */
-  double view[4][4];                        /* �r���[�ϊ��s��@�@�@ */
-  double modelview[4][4];                   /* ���f���r���[�ϊ��s�� */
-  double perspective[4][4];                 /* �������e�ϊ��s��@�@ */
-  double scale[4][4];                       /* �g��k���̕ϊ��s��@ */
-  double translation[4][4];                 /* ���s�ړ��̕ϊ��s��@ */
-  double viewport[4][4];                    /* �r���[�|�[�g�ϊ��s�� */
-  static int frame = 0;                     /* �t���[�����@�@�@�@�@ */
+  double rotation[4][4];                    /* 物体の回転の変換行列 */
+  double spin[4][4];                        /* スピン用の変換行列　 */
+  double model[4][4];                       /* モデル変換行列　　　 */
+  double view[4][4];                        /* ビュー変換行列　　　 */
+  double modelview[4][4];                   /* モデルビュー変換行列 */
+  double perspective[4][4];                 /* 透視投影変換行列　　 */
+  double scale[4][4];                       /* 拡大縮小の変換行列　 */
+  double translation[4][4];                 /* 平行移動の変換行列　 */
+  double viewport[4][4];                    /* ビューポート変換行列 */
+
+  /* 図形を回転させるための回転角 */
+  const double r = (elapsed() % 6000) * 0.06;
 
   /*
-  ** �`��f�[�^�����
+  ** 形状データを作る
   */
-  wave(5.0, 2.0, 5.0, (double)frame);
+  wave(5.0, 2.0, 5.0, r);
 
   /*
-  ** Z �o�b�t�@�̃N���A
+  ** Z バッファのクリア
   */
   zClear(width, height);
 
   /*
-  ** �r���[�|�[�g�ϊ��s������߂�
+  ** ビューポート変換行列を求める
   */
 
-  /* scale �ɃE�B���h�E�T�C�Y�ɂ��킹�Đ}�`���g��k������ϊ��s������߂� */
+  /* scale にウィンドウサイズにあわせて図形を拡大縮小する変換行列を求める */
   setScale(scale, (double)width * 0.5, (double)height * 0.5, (double)INT_MAX * 0.5);
-  /* translation �ɐ}�`���E�B���h�E�Ɏ��܂�悤�ɕ��s�ړ�����ϊ��s������߂� */
+  /* translation に図形がウィンドウに収まるように平行移動する変換行列を求める */
   setTranslation(translation, (double)width * 0.5, (double)height * 0.5, (double)INT_MAX * 0.5);
-  /* �g��k���̕ϊ��s��ɕ��s�ړ��̕ϊ��s����|���ăr���[�|�[�g�ϊ��s������߂� */
+  /* 拡大縮小の変換行列に平行移動の変換行列を掛けてビューポート変換行列を求める */
   multiply(viewport, translation, scale);
 
   /*
-  ** �r���[�ϊ��s������߂�
+  ** ビュー変換行列を求める
   */
   lookAt(view, 0.0, 15.0, 20.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
 
   /*
-  ** �������e�ϊ��s������߂�
+  ** 透視投影変換行列を求める
   */
   setPerspective(perspective, 30.0, (double)width / (double)height, 5.0, 50.0);
 
   /*
-  ** ��]�A�j���[�V�����p�̕ϊ��s������߂�
+  ** 回転アニメーション用の変換行列を求める
   */
-  setRotationY(spin, (double)frame);          /* �t���[��������]�p */
+  setRotationY(spin, r);                                  /* 回転角 */
 
   /*
-  ** �}�`�̃��f���ϊ��s������߂�
+  ** 図形のモデル変換行列を求める
   */
-  setRotationX(rotation, 15.0);             /* Z �����S�� 45����]  */
+  setRotationX(rotation, 15.0);             /* Z 軸中心に 45°回転  */
 
   /*
-  ** �}�`�̍��W�ϊ��ƕ`��
+  ** 図形の座標変換と描画
   */
-  multiply(model, spin, rotation);                    /* ���f���ϊ� */
-  multiply(modelview, view, model);                   /* �r���[�ϊ� */
-  projection(viewing, modelview, vertex, NVERTEX);      /* ���_���W */
+  multiply(model, spin, rotation);                    /* モデル変換 */
+  multiply(modelview, view, model);                   /* ビュー変換 */
+  projection(viewing, modelview, vertex, NVERTEX);      /* 視点座標 */
   gouraudshading(vcolor, ldir, ldiff, lspec, lamb, kdiff, kspec, kshi, kamb, viewing, vnormal, NVERTEX, face, fnormal, NFACE);
-  projection(clipping, perspective, viewing, NVERTEX);      /* ���e */
-  surface(viewport, clipping, vcolor, texcoord, face, NFACE); /* �`�� */
-
-  /*
-  ** �t���[�����̃J�E���g
-  */
-  if ((frame += 5) >= 360) frame = 0;
+  projection(clipping, perspective, viewing, NVERTEX);      /* 投影 */
+  surface(viewport, clipping, vcolor, texcoord, face, NFACE); /* 描画 */
 }
