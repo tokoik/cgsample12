@@ -67,6 +67,9 @@ void texture(double *tcol, double s, double t)
     s = 0.0;
   else if (s > 1.0)
     s = 1.0;
+
+  /* 上下反転する */
+  t = 1.0 - t;
   if (t < 0.0)
     t = 0.0;
   else if (t > 1.0)
