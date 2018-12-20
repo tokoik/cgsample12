@@ -171,7 +171,7 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
     *format = GL_BGRA;
     break;
   default:
-    fprintf(stderr, "Waring: Unusable format: %d\n", depth);
+    fprintf(stderr, "Waring: Unusable format: %d\n", (int)depth);
     fclose(fp);
     return 0;
   }
