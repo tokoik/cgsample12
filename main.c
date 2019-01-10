@@ -87,7 +87,7 @@ static int width, height;
 
 /*
 ** glut を用いた表示プログラム
-** display() 内で trace() を呼び出している
+** display() 内で draw() を呼び出している
 */
 static void display(void)
 {
@@ -140,7 +140,7 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
   if (fp == NULL)
   {
     // 開けなかった
-    fprintf(stderr, "Waring: Can't open file: %s\n", name);
+    fprintf(stderr, "Warning: Can't open file: %s\n", name);
     return 0;
   }
 
@@ -148,7 +148,7 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
   if (fread(header, sizeof header, 1, fp) != 1)
   {
     // ヘッダの読み込みに失敗した
-    fprintf(stderr, "Waring: Can't read file header: %s\n", name);
+    fprintf(stderr, "Warning: Can't read file header: %s\n", name);
     fclose(fp);
     return 0;
   }
@@ -174,7 +174,7 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
     *format = GL_BGRA;
     break;
   default:
-    fprintf(stderr, "Waring: Unusable format: %d\n", (int)depth);
+    fprintf(stderr, "Warning: Unusable format: %d\n", (int)depth);
     fclose(fp);
     return 0;
   }
@@ -187,7 +187,7 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
   if (buffer == NULL)
   {
     // メモリが足らなかった
-    fprintf(stderr, "Waring: Too large file: %s\n", name);
+    fprintf(stderr, "Warning: Too large file: %s\n", name);
     fclose(fp);
     return 0;
   }
@@ -232,7 +232,7 @@ unsigned char *loadTga(const char *name, GLsizei *width, GLsizei *height, GLenum
   if (ferror(fp))
   {
     // 読み込みに失敗した
-    fprintf(stderr, "Waring: Can't read image data: %s\n", name);
+    fprintf(stderr, "Warning: Can't read image data: %s\n", name);
   }
 
   // ファイルを閉じる
@@ -270,9 +270,9 @@ static void idle(void)
 /*
 ** 初期化
 */
-static void init(void)
+static void init(const char *file)
 {
-  image = (unsigned char (*)[3])loadTga("image.tga", &texwidth, &texheight, &texformat);
+  image = (unsigned char (*)[3])loadTga(file, &texwidth, &texheight, &texformat);
   assert(image);
 
   glClearColor(1.0, 1.0, 1.0, 0.0);
@@ -296,7 +296,7 @@ int main(int argc, char *argv[])
   glutReshapeFunc(resize);
   glutKeyboardFunc(keyboard);
   glutIdleFunc(idle);
-  init();
+  init("image.tga");
   glutGet(GLUT_ELAPSED_TIME);
   glutMainLoop();
   return 0;
