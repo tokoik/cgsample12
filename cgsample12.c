@@ -4,38 +4,45 @@
 /* int 型の最大値 INT_MAX は limits.h の中で定義されている */
 #include <limits.h>
 
-/* (x, y) に色 c で点を打つ関数 (他で定義している) */
-extern void point(int, int, const double *);
+/*
+** ↓↓↓↓ このプログラム内では次の関数が使えます ↓↓↓↓
+*/
 
-/* ウィンドウサイズを変更する (他で定義している) */
-extern void size(int, int);
+/* (x, y) に色 c で点を打つ */
+extern void point(int x, int y, const double *c);
 
-/* 背景色 (デフォルトは白) を変更する (他で定義している) */
-extern void background(double, double, double);
+/* ウィンドウサイズを幅 width 高さ height に変更する */
+extern void size(int width, int height);
 
-/* 画面を消去する (他で定義している) */
+/* 背景色 (デフォルトは白) を変更する (0 ≦ r, g, b ≦ 1) */
+extern void background(double r, double g, double b);
+
+/* 画面を消去する */
 extern void clear(void);
 
-/* 直前にタイプしたキーの文字を得る (他で定義している) */
+/* 直前にタイプしたキーの文字を得る */
 extern unsigned char getkey(void);
 
-/* ←:100 ↑:101 →:102 ↓:103 を返す (他で定義している) */
+/* ←:100 ↑:101 →:102 ↓:103 を返す */
 extern int getspecial(void);
 
-/* 経過時間を ms で返す (他で定義している) */
+/* 経過時間を ms で返す */
 extern int elapsed(void);
 
-/* テクスチャ座標 (s, t) の色を取り出して tcol に格納する関数 (他で定義している) */
-extern void texture(double *tcol, double s, double t);
+/* テクスチャ座標 (s, t) の色を取り出して tcol に格納する */
+extern void texture(double *, double, double);
 
-/* 描画前の初期設定 */
+/* プログラムを実行したとき最初に一度だけ実行される関数 */
 void setup(void)
 {
   /*
-  ** ここは最初に draw() を実行する前に一度だけ実行される
-  ** 背景色の変更など描画前に行いたい処理があればここに書く
+  ** ウィンドウサイズや背景色の変更など描画前に行いたい処理があればここに書く
   */
 }
+
+/*
+** ↓↓↓↓ ここから宿題本体 ↓↓↓↓
+*/
 
 /* デプスバッファ */
 #  define DWIDTH 4096          /* ディスプレイの横方向の画素数 */
