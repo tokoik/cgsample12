@@ -932,8 +932,8 @@ static void wave(double sx, double sy, double sz, double phase)
       vertex[k][1] = sy * cos(x * PI + rad) * cos(z * PI + rad * 0.5) * 0.5;
       vertex[k][2] = sz * z;
       vertex[k][3] = 1.0;
-      texcoord[k][0] = s;
-      texcoord[k][1] = t;
+      texcoord[k][0] = t;
+      texcoord[k][1] = s;
     }
   }
 

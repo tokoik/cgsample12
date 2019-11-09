@@ -166,7 +166,7 @@ void texture(double *tcol, double s, double t)
     t = 1.0;
 
   /* 画素位置を求める */
-  i = ((int)(t * (double)(texheight - 1) + 0.5) * texwidth
+  i = ((int)((1.0 - t) * (double)(texheight - 1) + 0.5) * texwidth
     + (int)(s * (double)(texwidth - 1) + 0.5)) * texdepth;
 
   /* 画素色を取り出す */
@@ -265,7 +265,7 @@ unsigned char *loadTga(const char *name, unsigned int *width, unsigned int *heig
   size_t size;
   FILE *fp;
 
-  // ファイルを開く
+  /* ファイルを開く */
   fp = fopen(name, "rb");
   if (fp == NULL)
   {
@@ -274,46 +274,46 @@ unsigned char *loadTga(const char *name, unsigned int *width, unsigned int *heig
     return NULL;
   }
 
-  // ヘッダの読み込み
+  /* ヘッダの読み込み */
   if (fread(header, sizeof header, 1, fp) != 1)
   {
-    // ヘッダの読み込みに失敗した
+    /* ヘッダの読み込みに失敗した */
     fprintf(stderr, "Warning: Can't read file header: %s\n", name);
     fclose(fp);
     return NULL;
   }
 
-  // 幅と高さ
+  /* 幅と高さ */
   *width = header[13] << 8 | header[12];
   *height = header[15] << 8 | header[14];
 
-  // 深度
+  /* 深度 */
   *depth = header[16] / 8;
 
-  // データサイズ
+  /* データサイズ */
   size = *width * *height * *depth;
 
-  // メモリの確保
+  /* メモリの確保 */
   buffer = (unsigned char *)malloc(size);
   if (buffer == NULL)
   {
-    // メモリが足らなかった
+    /* メモリが足らなかった */
     fprintf(stderr, "Warning: Too large file: %s\n", name);
     fclose(fp);
     return NULL;
   }
 
-  // データの読み込み
+  /* データの読み込み */
   if (header[2] & 8)
   {
-    // RLE
+    /* RLE */
     size_t p = 0;
     char c;
     while (fread(&c, 1, 1, fp) == 1)
     {
       if (c & 0x80)
       {
-        // run-length packet
+        /* run-length packet */
         char tmp[4];
         size_t count = (c & 0x7f) + 1, i, j;
         if (p + count * *depth > size) break;
@@ -325,7 +325,7 @@ unsigned char *loadTga(const char *name, unsigned int *width, unsigned int *heig
       }
       else
       {
-        // raw packet
+        /* raw packet */
         size_t count = (c + 1) * *depth;
         if (p + count > size) break;
         fread(buffer + p, count, 1, fp);
@@ -335,18 +335,18 @@ unsigned char *loadTga(const char *name, unsigned int *width, unsigned int *heig
   }
   else
   {
-    // 非圧縮
+    /* 非圧縮 */
     fread(buffer, size, 1, fp);
   }
 
-  // 読み込みチェック
+  /* 読み込みチェック */
   if (ferror(fp))
   {
-    // 読み込みに失敗した
+    /* 読み込みに失敗した */
     fprintf(stderr, "Warning: Can't read image data: %s\n", name);
   }
 
-  // ファイルを閉じる
+  /* ファイルを閉じる */
   fclose(fp);
 
   return buffer;
