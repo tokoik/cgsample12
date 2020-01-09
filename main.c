@@ -1,7 +1,7 @@
-ï»¿/*
-** OpenGL/GLUT ã‚’ä½¿ã£ã¦ç‚¹ã‚’æ‰“ã¤ãƒ—ãƒ­ã‚°ãƒ©ãƒ 
-** å›³å½¢ã‚’æã draw() ã‚’ point() ã‚’ä½¿ã£ã¦ä½œæˆã—ï¼Œ
-** ãã‚Œã‚’ã“ã®ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã¨ãƒªãƒ³ã‚¯ã™ã‚‹
+/*
+** OpenGL/GLUT ‚ğg‚Á‚Ä“_‚ğ‘Å‚ÂƒvƒƒOƒ‰ƒ€
+** }Œ`‚ğ•`‚­ draw() ‚ğ point() ‚ğg‚Á‚Äì¬‚µC
+** ‚»‚ê‚ğ‚±‚ÌƒvƒƒOƒ‰ƒ€‚ÆƒŠƒ“ƒN‚·‚é
 */
 
 #include <stdio.h>
@@ -34,44 +34,44 @@
 #endif
 
 /*
-** ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡
+** ƒtƒŒ[ƒ€ƒoƒbƒtƒ@
 */
 typedef struct { unsigned char r, g, b, a; } Color;
 static Color *framebuffer = NULL;
 static Color clearcolor = { UCHAR_MAX, UCHAR_MAX, UCHAR_MAX, 0 };
 
 /*
-** ãƒ†ã‚¯ã‚¹ãƒãƒ£
+** ƒeƒNƒXƒ`ƒƒ
 */
 static unsigned char *imagebuffer = NULL;
 static unsigned int texwidth, texheight, texdepth;
 
 /*
-** é–‹ã„ãŸã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ã‚µã‚¤ã‚º
+** ŠJ‚¢‚½ƒEƒBƒ“ƒhƒE‚ÌƒTƒCƒY
 */
 static int width, height;
 
 /*
-** æ“ä½œã‚’è¡Œã£ãŸã‚­ãƒ¼
+** ‘€ì‚ğs‚Á‚½ƒL[
 */
 static unsigned char keychar = 0;
 static int specialchar = 0;
 
 /*
-** ãƒ¦ãƒ¼ã‚¶ãƒ¼ã«ã‚ˆã‚‹åˆæœŸè¨­å®š
+** ƒ†[ƒU[‚É‚æ‚é‰Šúİ’è
 */
 extern void setup(void);
 
 /*
-** ä¸ãˆã‚‰ã‚ŒãŸé ˜åŸŸã‚’å®Ÿéš›ã«ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°ã™ã‚‹é–¢æ•°
-** point() ã‚’ä½¿ã£ã¦å¤–éƒ¨é–¢æ•°ã¨ã—ã¦å®šç¾©ã™ã‚‹
-** å¼•æ•° width, height ã¯ç¾åœ¨ã®ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å¹…ã¨é«˜ã•
+** —^‚¦‚ç‚ê‚½—Ìˆæ‚ğÀÛ‚ÉƒŒƒ“ƒ_ƒŠƒ“ƒO‚·‚éŠÖ”
+** point() ‚ğg‚Á‚ÄŠO•”ŠÖ”‚Æ‚µ‚Ä’è‹`‚·‚é
+** ˆø” width, height ‚ÍŒ»İ‚ÌƒEƒBƒ“ƒhƒE‚Ì•‚Æ‚‚³
 */
 extern void draw(int width, int height);
 
 /*
-** å¼•æ•° d ã‚’ UCHAR_MAX å€ã—ã¦ unsigned char ã®ç¯„å›²ã«ã‚¯ãƒ©ãƒ³ãƒ—ã™ã‚‹
-** point() ã§ä½¿ç”¨ã™ã‚‹
+** ˆø” d ‚ğ UCHAR_MAX ”{‚µ‚Ä unsigned char ‚Ì”ÍˆÍ‚ÉƒNƒ‰ƒ“ƒv‚·‚é
+** point() ‚Åg—p‚·‚é
 */
 static GLubyte clamp_ubyte(double d)
 {
@@ -79,8 +79,8 @@ static GLubyte clamp_ubyte(double d)
 }
 
 /*
-** ç‚¹ (x, y) ã«è‰² c ã§ç‚¹ã‚’æ‰“ã¤
-** draw() ã§ä½¿ç”¨ã™ã‚‹
+** “_ (x, y) ‚ÉF c ‚Å“_‚ğ‘Å‚Â
+** draw() ‚Åg—p‚·‚é
 */
 void point(int x, int y, const double *c)
 {
@@ -95,7 +95,7 @@ void point(int x, int y, const double *c)
 }
 
 /*
-** ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚µã‚¤ã‚ºã‚’å¤‰æ›´ã™ã‚‹
+** ƒEƒBƒ“ƒhƒEƒTƒCƒY‚ğ•ÏX‚·‚é
 */
 void size(int width, int height)
 {
@@ -103,7 +103,7 @@ void size(int width, int height)
 }
 
 /*
-** èƒŒæ™¯è‰²ã‚’è¨­å®šã™ã‚‹
+** ”wŒiF‚ğİ’è‚·‚é
 */
 void background(double r, double g, double b)
 {
@@ -114,7 +114,7 @@ void background(double r, double g, double b)
 }
 
 /*
-** ç”»é¢ã‚’ã‚¯ãƒªã‚¢ã™ã‚‹
+** ‰æ–Ê‚ğƒNƒŠƒA‚·‚é
 */
 void clear(void)
 {
@@ -123,7 +123,7 @@ void clear(void)
 }
 
 /*
-** ç›´å‰ã«ã‚¿ã‚¤ãƒ—ã—ãŸã‚­ãƒ¼ã®æ–‡å­—ã‚’å¾—ã‚‹
+** ’¼‘O‚Éƒ^ƒCƒv‚µ‚½ƒL[‚Ì•¶š‚ğ“¾‚é
 */
 unsigned char getkey(void)
 {
@@ -131,7 +131,7 @@ unsigned char getkey(void)
 }
 
 /*
-** ç›´å‰ã«ã‚¿ã‚¤ãƒ—ã—ãŸçŸ¢å°ã‚­ãƒ¼ä»–ã®ç•ªå·ã‚’å¾—ã‚‹
+** ’¼‘O‚Éƒ^ƒCƒv‚µ‚½–îˆóƒL[‘¼‚Ì”Ô†‚ğ“¾‚é
 */
 int getspecial(void)
 {
@@ -139,7 +139,7 @@ int getspecial(void)
 }
 
 /*
-** çµŒéæ™‚é–“ã‚’ãƒŸãƒªç§’ã§æ±‚ã‚ã‚‹
+** Œo‰ßŠÔ‚ğƒ~ƒŠ•b‚Å‹‚ß‚é
 */
 int elapsed(void)
 {
@@ -147,15 +147,15 @@ int elapsed(void)
 }
 
 /*
-** ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™ (x, y) ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ã‚µãƒ³ãƒ—ãƒªãƒ³ã‚°ã—ã¦
-** å¼•æ•° c ã«æ ¼ç´ã™ã‚‹
+** ƒeƒNƒXƒ`ƒƒÀ•W (x, y) ‚ÌƒeƒNƒXƒ`ƒƒ‚ğƒTƒ“ƒvƒŠƒ“ƒO‚µ‚Ä
+** ˆø” c ‚ÉŠi”[‚·‚é
 */
 void texture(double *tcol, double s, double t)
 {
 #ifdef IMAGE
   unsigned int i;
 
-  /* s, t ã‚’ [0, 1] ã«ã‚¯ãƒ©ãƒ³ãƒ—ã™ã‚‹ */
+  /* s, t ‚ğ [0, 1] ‚ÉƒNƒ‰ƒ“ƒv‚·‚é */
   if (s < 0.0)
     s = 0.0;
   else if (s > 1.0)
@@ -165,11 +165,11 @@ void texture(double *tcol, double s, double t)
   else if (t > 1.0)
     t = 1.0;
 
-  /* ç”»ç´ ä½ç½®ã‚’æ±‚ã‚ã‚‹ */
-  i = ((int)((1.0 - t) * (double)(texheight - 1) + 0.5) * texwidth
+  /* ‰æ‘fˆÊ’u‚ğ‹‚ß‚é */
+  i = ((int)(t * (double)(texheight - 1) + 0.5) * texwidth
     + (int)(s * (double)(texwidth - 1) + 0.5)) * texdepth;
 
-  /* ç”»ç´ è‰²ã‚’å–ã‚Šå‡ºã™ */
+  /* ‰æ‘fF‚ğæ‚èo‚· */
   tcol[0] = (double)imagebuffer[i + 2] * 0.00392156862745098;
   tcol[1] = (double)imagebuffer[i + 1] * 0.00392156862745098;
   tcol[2] = (double)imagebuffer[i + 0] * 0.00392156862745098;
@@ -177,7 +177,7 @@ void texture(double *tcol, double s, double t)
 }
 
 /*
-** draw() ã§ä½œæˆã•ã‚ŒãŸç”»åƒã‚’è¡¨ç¤ºã™ã‚‹
+** draw() ‚Åì¬‚³‚ê‚½‰æ‘œ‚ğ•\¦‚·‚é
 */
 static void display(void)
 {
@@ -188,11 +188,11 @@ static void display(void)
 }
 
 /*
-** ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å¹…ã¨é«˜ã•ã‚’å¾—ã¦ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®åº§æ¨™ç³»ã¨ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã‚’ä¸€è‡´ã•ã›ã‚‹
+** ƒEƒBƒ“ƒhƒE‚Ì•‚Æ‚‚³‚ğ“¾‚ÄƒEƒBƒ“ƒhƒE‚ÌÀ•WŒn‚Æƒrƒ…[ƒ|[ƒg‚ğˆê’v‚³‚¹‚é
 */
 static void resize(int w, int h)
 {
-  /* ãƒ•ãƒ¬ãƒ¼ãƒ ãƒãƒƒãƒ•ã‚¡ç”¨ã®ãƒ¡ãƒ¢ãƒªã‚’ç¢ºä¿ã™ã‚‹ */
+  /* ƒtƒŒ[ƒ€ƒoƒbƒtƒ@—p‚Ìƒƒ‚ƒŠ‚ğŠm•Û‚·‚é */
   free(framebuffer);
   framebuffer = (Color *)malloc(w * h * sizeof (Color));
   if (framebuffer == NULL)
@@ -201,14 +201,14 @@ static void resize(int w, int h)
     exit(1);
   }
 
-  /* OpenGL ã®åˆæœŸè¨­å®šã‚’è¡Œã† */
+  /* OpenGL ‚Ì‰Šúİ’è‚ğs‚¤ */
   glViewport(0, 0, width = w, height = h);
   glLoadIdentity();
   glOrtho(-0.5, (GLdouble)w - 0.5, -0.5, (GLdouble)h - 0.5, -1.0, 1.0);
 }
 
 /*
-** ã‚¿ã‚¤ãƒ—ã—ãŸæ–‡å­—ã‚’è¨˜éŒ²ã—ã¦ q, Q, ESC ãªã‚‰çµ‚äº†ã™ã‚‹
+** ƒ^ƒCƒv‚µ‚½•¶š‚ğ‹L˜^‚µ‚Ä q, Q, ESC ‚È‚çI—¹‚·‚é
 */
 static void keyboard(unsigned char key, int x, int y)
 {
@@ -225,7 +225,7 @@ static void keyboard(unsigned char key, int x, int y)
 }
 
 /*
-** ã‚­ãƒ¼ã‚’é›¢ã—ãŸã‚‰è¦šãˆã¦ã„ãŸæ–‡å­—ã‚’å¿˜ã‚Œã‚‹
+** ƒL[‚ğ—£‚µ‚½‚çŠo‚¦‚Ä‚¢‚½•¶š‚ğ–Y‚ê‚é
 */
 static void keyboardUp(unsigned char key, int x, int y)
 {
@@ -233,7 +233,7 @@ static void keyboardUp(unsigned char key, int x, int y)
 }
 
 /*
-** ã‚¿ã‚¤ãƒ—ã—ãŸãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³ã‚­ãƒ¼ã‚’è¨˜éŒ²ã™ã‚‹
+** ƒ^ƒCƒv‚µ‚½ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“ƒL[‚ğ‹L˜^‚·‚é
 */
 static void special(int key, int x, int y)
 {
@@ -241,7 +241,7 @@ static void special(int key, int x, int y)
 }
 
 /*
-** ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³ã‚­ãƒ¼ã‚’é›¢ã—ãŸã‚‰è¦šãˆã¦ã„ãŸãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³ã‚­ãƒ¼ã‚’å¿˜ã‚Œã‚‹
+** ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“ƒL[‚ğ—£‚µ‚½‚çŠo‚¦‚Ä‚¢‚½ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“ƒL[‚ğ–Y‚ê‚é
 */
 static void specialUp(int key, int x, int y)
 {
@@ -249,7 +249,7 @@ static void specialUp(int key, int x, int y)
 }
 
 /*
-** ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
+** ƒAƒjƒ[ƒVƒ‡ƒ“
 */
 static void idle(void)
 {
@@ -257,7 +257,7 @@ static void idle(void)
 }
 
 /*
-** TGA ãƒ•ã‚¡ã‚¤ãƒ« (8/16/24/32bit) ã®èª­ã¿è¾¼ã¿
+** TGA ƒtƒ@ƒCƒ‹ (8/16/24/32bit) ‚Ì“Ç‚İ‚İ
 */
 unsigned char *loadTga(const char *name, unsigned int *width, unsigned int *height, unsigned int *depth)
 {
@@ -265,45 +265,45 @@ unsigned char *loadTga(const char *name, unsigned int *width, unsigned int *heig
   size_t size;
   FILE *fp;
 
-  /* ãƒ•ã‚¡ã‚¤ãƒ«ã‚’é–‹ã */
+  /* ƒtƒ@ƒCƒ‹‚ğŠJ‚­ */
   fp = fopen(name, "rb");
   if (fp == NULL)
   {
-    // é–‹ã‘ãªã‹ã£ãŸ
+    // ŠJ‚¯‚È‚©‚Á‚½
     fprintf(stderr, "Warning: Can't open file: %s\n", name);
     return NULL;
   }
 
-  /* ãƒ˜ãƒƒãƒ€ã®èª­ã¿è¾¼ã¿ */
+  /* ƒwƒbƒ_‚Ì“Ç‚İ‚İ */
   if (fread(header, sizeof header, 1, fp) != 1)
   {
-    /* ãƒ˜ãƒƒãƒ€ã®èª­ã¿è¾¼ã¿ã«å¤±æ•—ã—ãŸ */
+    /* ƒwƒbƒ_‚Ì“Ç‚İ‚İ‚É¸”s‚µ‚½ */
     fprintf(stderr, "Warning: Can't read file header: %s\n", name);
     fclose(fp);
     return NULL;
   }
 
-  /* å¹…ã¨é«˜ã• */
+  /* •‚Æ‚‚³ */
   *width = header[13] << 8 | header[12];
   *height = header[15] << 8 | header[14];
 
-  /* æ·±åº¦ */
+  /* [“x */
   *depth = header[16] / 8;
 
-  /* ãƒ‡ãƒ¼ã‚¿ã‚µã‚¤ã‚º */
+  /* ƒf[ƒ^ƒTƒCƒY */
   size = *width * *height * *depth;
 
-  /* ãƒ¡ãƒ¢ãƒªã®ç¢ºä¿ */
+  /* ƒƒ‚ƒŠ‚ÌŠm•Û */
   buffer = (unsigned char *)malloc(size);
   if (buffer == NULL)
   {
-    /* ãƒ¡ãƒ¢ãƒªãŒè¶³ã‚‰ãªã‹ã£ãŸ */
+    /* ƒƒ‚ƒŠ‚ª‘«‚ç‚È‚©‚Á‚½ */
     fprintf(stderr, "Warning: Too large file: %s\n", name);
     fclose(fp);
     return NULL;
   }
 
-  /* ãƒ‡ãƒ¼ã‚¿ã®èª­ã¿è¾¼ã¿ */
+  /* ƒf[ƒ^‚Ì“Ç‚İ‚İ */
   if (header[2] & 8)
   {
     /* RLE */
@@ -335,56 +335,57 @@ unsigned char *loadTga(const char *name, unsigned int *width, unsigned int *heig
   }
   else
   {
-    /* éåœ§ç¸® */
+    /* ”ñˆ³k */
     fread(buffer, size, 1, fp);
   }
 
-  /* èª­ã¿è¾¼ã¿ãƒã‚§ãƒƒã‚¯ */
+  /* “Ç‚İ‚İƒ`ƒFƒbƒN */
   if (ferror(fp))
   {
-    /* èª­ã¿è¾¼ã¿ã«å¤±æ•—ã—ãŸ */
+    /* “Ç‚İ‚İ‚É¸”s‚µ‚½ */
     fprintf(stderr, "Warning: Can't read image data: %s\n", name);
   }
 
-  /* ãƒ•ã‚¡ã‚¤ãƒ«ã‚’é–‰ã˜ã‚‹ */
+  /* ƒtƒ@ƒCƒ‹‚ğ•Â‚¶‚é */
   fclose(fp);
 
   return buffer;
 }
 
 /*
-** å¾Œå§‹æœ«
+** Œãn––
 */
-void cleanup(void)
+static void cleanup(void)
 {
   free(imagebuffer);
   free(framebuffer);
 }
 
 /*
-** åˆæœŸåŒ–
+** ‰Šú‰»
 */
-static void init(void)
+static void init(const char *file)
 {
 #ifdef IMAGE
-  /* ãƒ¡ãƒ¢ãƒªã‚’ç¢ºä¿ã—ã¦ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®ç”»åƒã‚’èª­ã¿è¾¼ã‚€ */
-  imagebuffer = (unsigned char *)loadTga(IMAGE, &texwidth, &texheight, &texdepth);
+  /* ƒƒ‚ƒŠ‚ğŠm•Û‚µ‚ÄƒeƒNƒXƒ`ƒƒ‚Ì‰æ‘œ‚ğ“Ç‚İ‚Ş */
+  imagebuffer = (unsigned char *)loadTga(file, &texwidth, &texheight, &texdepth);
+  if (imagebuffer == NULL) imagebuffer = (unsigned char *)loadTga(IMAGE, &texwidth, &texheight, &texdepth); 
   if (imagebuffer == NULL) exit(1);
 #endif
 
-  /* å¾Œå§‹æœ«ã‚’ç™»éŒ²ã™ã‚‹ */
+  /* Œãn––‚ğ“o˜^‚·‚é */
   atexit(cleanup);
 
-  /* glDrawPixels() ã®è¨­å®š */
+  /* glDrawPixels() ‚Ìİ’è */
   glRasterPos2i(-1, -1);
   glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 
-  /* ãƒ¦ãƒ¼ã‚¶ç‹¬è‡ªã®åˆæœŸåŒ–å‡¦ç† */
+  /* ƒ†[ƒU“Æ©‚Ì‰Šú‰»ˆ— */
   setup();
 }
 
 /*
-** glut/OpenGL ã®åˆæœŸåŒ–ã¨å®Ÿè¡Œ
+** glut/OpenGL ‚Ì‰Šú‰»‚ÆÀs
 */
 int main(int argc, char *argv[])
 {
@@ -399,7 +400,7 @@ int main(int argc, char *argv[])
   glutSpecialFunc(special);
   glutSpecialUpFunc(specialUp);
   glutIdleFunc(idle);
-  init();
+  init(argc > 1 ? argv[1] : IMAGE);
   glutGet(GLUT_ELAPSED_TIME);
   glutMainLoop();
   return 0;
